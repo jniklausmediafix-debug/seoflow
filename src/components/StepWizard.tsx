@@ -104,6 +104,22 @@ export default function StepWizard() {
     const visibleKeywords = state.keywords
       .filter((k) => k.visible)
       .map((k) => k.keyword);
+    if (visibleKeywords.length === 0) return;
+
+    // Wenige Keywords (1–2): Clustering ist nicht sinnvoll. Direkt ein
+    // Einzelthema-Cluster bilden, damit man auch über ein einzelnes Keyword
+    // im gleichen Stil schreiben kann — kein Claude-Clustering-Aufruf nötig.
+    if (visibleKeywords.length < 3) {
+      const single: Cluster = {
+        id: 'single-' + Date.now(),
+        name: state.seedKeyword.trim() || visibleKeywords[0],
+        description: 'Einzelthema – Fokus auf ein Keyword',
+        keywords: visibleKeywords,
+      };
+      set({ clusters: [single], selectedCluster: single, step: 3, error: null });
+      return;
+    }
+
     set({ isLoading: true, error: null });
     try {
       const res = await fetch('/api/cluster', {

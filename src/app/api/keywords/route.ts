@@ -59,6 +59,21 @@ export async function POST(req: NextRequest) {
       }))
       .filter((kw) => kw.keyword !== '');
 
+    // Seed-Keyword immer als wählbaren Chip garantieren — auch wenn DataForSEO
+    // für ein Nischen-Keyword nichts oder nur unpassende Vorschläge liefert.
+    // Sonst bliebe Schritt 2 leer und man käme nicht weiter (Einzel-Keyword-Fall).
+    const seed = seedKeyword.trim();
+    if (!keywords.some((kw) => kw.keyword.toLowerCase() === seed.toLowerCase())) {
+      keywords.unshift({
+        keyword: seed,
+        searchVolume: 0,
+        cpc: 0,
+        competition: 0,
+        competitionLevel: 'UNKNOWN',
+        visible: true,
+      });
+    }
+
     return NextResponse.json({ keywords });
   } catch (err) {
     console.error('[/api/keywords]', err);

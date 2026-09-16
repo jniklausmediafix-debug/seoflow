@@ -38,6 +38,12 @@ export default function Step2KeywordChips({
 }: Props) {
   const visible = keywords.filter((k) => k.visible);
   const hidden = keywords.filter((k) => !k.visible);
+  const canProceed = visible.length >= 1;
+  // 1–2 Keywords → kein Clustering, direkt Einzelthema
+  const singleTopic = visible.length >= 1 && visible.length < 3;
+  const ctaLabel = singleTopic
+    ? 'Als Einzelthema weiter →'
+    : `${visible.length} Keywords clustern →`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -50,15 +56,17 @@ export default function Step2KeywordChips({
             </span>
             <button
               onClick={onCluster}
-              disabled={isLoading || visible.length < 3}
+              disabled={isLoading || !canProceed}
               className="btn-primary py-1.5 px-3 text-sm"
             >
-              {isLoading ? '…' : `${visible.length} Keywords clustern →`}
+              {isLoading ? '…' : ctaLabel}
             </button>
           </div>
         </div>
         <p className="text-sm text-slate-500 mb-3">
-          Klicke auf irrelevante Keywords, um sie auszublenden. Die verbleibenden {visible.length} Keywords werden geclustert.
+          {singleTopic
+            ? `Bei ${visible.length} Keyword${visible.length === 1 ? '' : 's'} wird nicht geclustert — du schreibst direkt im gleichen Stil über dieses Einzelthema.`
+            : `Klicke auf irrelevante Keywords, um sie auszublenden. Die verbleibenden ${visible.length} Keywords werden geclustert.`}
         </p>
 
         <div className="flex gap-2 mb-4">
@@ -136,7 +144,7 @@ export default function Step2KeywordChips({
       <div className="flex justify-end">
         <button
           onClick={onCluster}
-          disabled={isLoading || visible.length < 3}
+          disabled={isLoading || !canProceed}
           className="btn-primary"
         >
           {isLoading ? (
@@ -148,7 +156,7 @@ export default function Step2KeywordChips({
               Claude clustert…
             </>
           ) : (
-            `${visible.length} Keywords clustern →`
+            ctaLabel
           )}
         </button>
       </div>

@@ -55,6 +55,8 @@ export default function Step3Clusters({ clusters, selectedCluster, serpResults, 
         <p className="text-sm text-slate-500 mb-5">
           {mergeMode
             ? `Wähle mindestens 2 Cluster zum Kombinieren aus. (${mergeIds.size} ausgewählt)`
+            : clusters.length === 1
+            ? 'Einzelthema – ein Fokuscluster ist bereits ausgewählt. Klicke auf „weiter", um den Text zu schreiben.'
             : `Claude hat deine Keywords in ${clusters.length} semantische Cluster gruppiert. Wähle den Fokus für deinen Text.`
           }
         </p>
