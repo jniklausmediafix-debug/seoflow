@@ -9,6 +9,28 @@ function authHeader() {
   return `Basic ${Buffer.from(creds).toString('base64')}`;
 }
 
+// Google liefert zeitweise statt der echten Ziel-URL einen verschlüsselten
+// Redirect (google.com/goto?url=…) mit domain="google.com". Die echte Seite
+// steckt dann nur noch im breadcrumb (Host) bzw. gelegentlich im title-Feld.
+// Diese Helfer stellen Host/Domain daraus wieder her, damit weder die Anzeige
+// noch die Wettbewerbsanalyse auf "google.com" zeigt.
+function isGoogleRedirect(url: string, domain: string): boolean {
+  return /\/goto\?/i.test(url)
+    || !/^https?:\/\//i.test(url)
+    || /(^|\.)google\.[a-z.]+$/i.test(domain.replace(/^www\./i, ''));
+}
+
+function originFromBreadcrumb(breadcrumb: string): string {
+  const first = (breadcrumb || '').trim().split(/\s+/)[0] || '';
+  if (!first) return '';
+  const withScheme = /^https?:\/\//i.test(first) ? first : `https://${first}`;
+  try { return new URL(withScheme).origin; } catch { return ''; }
+}
+
+function hostname(url: string): string {
+  try { return new URL(url).hostname.replace(/^www\./i, ''); } catch { return ''; }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const { seedKeyword, locale }: { seedKeyword: string; locale?: LocaleValue } = await req.json();
@@ -52,14 +74,31 @@ export async function POST(req: NextRequest) {
         typeof item === 'object' && item !== null &&
         (item as Record<string, unknown>).type === 'organic'
       )
-      .map((item) => ({
-        position: Number(item.rank_group ?? 0),
-        title: String(item.title ?? ''),
-        url: String(item.url ?? ''),
-        domain: String(item.domain ?? ''),
-        description: String(item.description ?? ''),
-      }))
-      .filter((r) => r.url !== '')
+      .map((item) => {
+        const rawUrl = String(item.url ?? '');
+        const rawDomain = String(item.domain ?? '');
+        let title = String(item.title ?? '');
+        let url = rawUrl;
+
+        // Redirect-/Degradiert-Fall: echte URL aus title (falls dort eine URL
+        // steht) oder sonst den Host aus dem breadcrumb rekonstruieren.
+        if (isGoogleRedirect(rawUrl, rawDomain)) {
+          const titleIsUrl = /^https?:\/\//i.test(title);
+          url = (titleIsUrl ? title : '') || originFromBreadcrumb(String(item.breadcrumb ?? ''));
+          if (titleIsUrl) title = String(item.website_name ?? '') || hostname(url);
+        }
+
+        const domain = hostname(url);
+        return {
+          position: Number(item.rank_group ?? 0),
+          title,
+          url,
+          domain,
+          description: String(item.description ?? ''),
+        };
+      })
+      // Nur verwertbare Treffer mit echter Fremd-Domain (kein leeres/Google-Ergebnis)
+      .filter((r) => r.url !== '' && r.domain !== '' && !/(^|\.)google\.[a-z.]+$/i.test(r.domain))
       .slice(0, 10);
 
     return NextResponse.json({ results });

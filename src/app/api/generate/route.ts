@@ -884,9 +884,14 @@ export async function POST(req: NextRequest) {
       ? `\nHINWEISE VOM NUTZER: "${voiceTranscript}"`
       : '';
 
+    const safeHost = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
     const serpSection = serpResults?.length
-      ? `\nAKTUELLE TOP-${serpResults.length} GOOGLE-ERGEBNISSE:\n` +
-        serpResults.map((r) => `#${r.position} ${r.title} (${new URL(r.url).hostname})`).join('\n')
+      ? `\nAKTUELLE TOP-${serpResults.length} GOOGLE-ERGEBNISSE (Titel + Snippet der Wettbewerber):\n` +
+        serpResults.map((r) => {
+          const host = safeHost(r.url);
+          const snippet = r.description ? ` — ${r.description}` : '';
+          return `#${r.position} ${r.title}${host ? ` (${host})` : ''}${snippet}`;
+        }).join('\n')
       : '';
 
     const avgCompWords = competitorContent?.length
@@ -897,7 +902,7 @@ export async function POST(req: NextRequest) {
       ? `\nCONTENT-GAP-ANALYSE (Top-${competitorContent.length} Wettbewerber — aktiver Arbeitsauftrag):\n` +
         `Ziel-Texttiefe: ~${avgCompWords} Wörter — nicht als Füllvorgabe, sondern als Mindestmaß für vollständige Abdeckung.\n\n` +
         competitorContent.map((c, i) =>
-          `--- Konkurrent ${i + 1}: ${new URL(c.url).hostname} ---\n${c.text.slice(0, 2000)}`
+          `--- Konkurrent ${i + 1}: ${safeHost(c.url) || c.url} ---\n${c.text.slice(0, 2000)}`
         ).join('\n\n') +
         `\n\nDEINE AUFGABE AUS DIESER ANALYSE:\n` +
         `1. Identifiziere Teilthemen und Nutzerfragen, die die Wettbewerber ansprechen, aber in deinem Artikel noch fehlen.\n` +
