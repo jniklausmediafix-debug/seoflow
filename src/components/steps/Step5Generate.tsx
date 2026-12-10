@@ -155,6 +155,60 @@ function buildVcHtml(t: SEOText): string {
   return body;
 }
 
+// M5: Prüfliste nach dem Schreiben. Reine Hinweise — ändert den Text nicht.
+// Punkte lassen sich lokal abhaken, um den Überblick zu behalten.
+function ChecksPanel({ checks }: { checks: NonNullable<SEOText['checks']> }) {
+  const [done, setDone] = useState<Record<number, boolean>>({});
+  const openCount = checks.filter((_, i) => !done[i]).length;
+
+  return (
+    <div className="card">
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="text-lg font-extrabold text-slate-900">Qualitäts-Check</h2>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${openCount ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'}`}>
+          {openCount ? `${openCount} offen` : '✓ alles abgehakt'}
+        </span>
+      </div>
+      <p className="text-xs text-slate-400 mb-3">
+        Automatische Hinweise nach dem Schreiben (Lokalisierung&nbsp;&amp;&nbsp;Fakten) — sie ändern den Text <strong>nicht</strong>. Vor dem Kopieren prüfen und bei Bedarf im WordPress-Text korrigieren.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {checks.map((c, i) => (
+          <li
+            key={i}
+            className={`rounded-lg border p-3 transition-colors ${
+              done[i]
+                ? 'border-slate-100 bg-slate-50'
+                : c.severity === 'warn'
+                ? 'border-amber-200 bg-amber-50'
+                : 'border-slate-200 bg-white'
+            }`}
+          >
+            <div className="flex items-start gap-2">
+              <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${c.severity === 'warn' ? 'bg-amber-500' : 'bg-slate-400'}`} />
+              <div className="flex-1">
+                <span className={`mr-2 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide align-middle ${
+                  c.category === 'facts' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'
+                }`}>
+                  {c.category === 'facts' ? 'Fakten' : 'Lokalisierung'}
+                </span>
+                <span className={`text-sm align-middle ${done[i] ? 'text-slate-400 line-through' : 'text-slate-800'}`}>{c.message}</span>
+                {c.excerpt && <p className="mt-1 font-mono text-[11px] text-slate-500">„{c.excerpt}"</p>}
+              </div>
+              <button
+                onClick={() => setDone((d) => ({ ...d, [i]: !d[i] }))}
+                className="shrink-0 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                {done[i] ? 'Rückgängig' : 'Abhaken'}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function Step5Generate({ seoText, currentLocale, seedKeyword, onNext, onNewLocaleSearch }: Props) {
   const [targetLocale, setTargetLocale] = useState<LocaleValue>(currentLocale);
   const [translatedKeyword, setTranslatedKeyword] = useState(seedKeyword);
@@ -390,6 +444,9 @@ export default function Step5Generate({ seoText, currentLocale, seedKeyword, onN
           </>
         )}
       </div>
+
+      {/* M5: Lokalisierungs-Prüfliste */}
+      {(seoText.checks?.length ?? 0) > 0 && <ChecksPanel checks={seoText.checks!} />}
 
       {/* WordPress Quellcode */}
       <div className="card">

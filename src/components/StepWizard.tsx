@@ -185,8 +185,12 @@ export default function StepWizard() {
 
   // ── Phase 5: Dasselbe Thema in anderer Sprache ───────────────────────────
   const handleNewLocaleSearch = async (newLocale: LocaleValue, keyword: string) => {
+    // Sprachwechsel = neuer Lauf: Referenz-URL und Korrektur-Input gehören zum
+    // VORHERIGEN Markt und dürfen nicht übernommen werden — sonst landet z. B. eine
+    // mediafix.de-Referenz als Top-Link + CTA in einem .nl/.fr-Artikel.
     set({ isLoading: true, error: null, locale: newLocale, seedKeyword: keyword,
-          clusters: [], selectedCluster: null, generatedText: null, revisedText: null });
+          clusters: [], selectedCluster: null, generatedText: null, revisedText: null,
+          referenceUrl: '', revisionTranscript: '' });
     try {
       const body = JSON.stringify({ seedKeyword: keyword, locale: newLocale });
       const headers = { 'Content-Type': 'application/json' };

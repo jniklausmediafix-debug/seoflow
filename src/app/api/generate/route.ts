@@ -5,6 +5,7 @@ import { LOCALE_CONFIG } from '@/types';
 import { parseClaudeJson } from '@/lib/parseJson';
 import { getLocaleUrls, getLocaleDomain } from '@/lib/sitemap';
 import { COMPONENT_CSS } from '@/lib/componentCss';
+import { localizationPromptRules, checkLocalization, htmlToPlainText } from '@/lib/localization';
 
 function getLocaleConfig(locale?: string): LocaleConfig {
   return LOCALE_CONFIG[locale as LocaleValue] ?? LOCALE_CONFIG['de-DE'];
@@ -102,7 +103,7 @@ JSON-AUSGABEREGELN (strikt einhalten):
 HTML-AUSGABEREGELN (strikt einhalten):
 - Keine Leerzeilen zwischen HTML-Tags — jeder Tag beginnt direkt in der nächsten Zeile nach dem vorherigen schließenden Tag
 - Keine Leerzeilen zwischen WordPress-Shortcodes und HTML-Elementen
-- Leerzeilen innerhalb von [vc_column_text]-Blöcken erzeugen in WordPress leere Absätze — konsequent vermeiden${langInstruction}${buildLocaleStyleRules(locale)}`;
+- Leerzeilen innerhalb von [vc_column_text]-Blöcken erzeugen in WordPress leere Absätze — konsequent vermeiden${langInstruction}${buildLocaleStyleRules(locale)}${localizationPromptRules(locale)}`;
 }
 
 function buildBlogMetaPrompt(seedKeyword: string, cluster: Cluster, voiceSection: string, lc: LocaleConfig): string {
@@ -146,12 +147,15 @@ Antworte NUR mit diesem JSON (ausschließlich kurze Strings, kein Nesting):
 }`;
 }
 
-function buildBlogHtmlPrompt(seedKeyword: string, cluster: Cluster, meta: { h1: string; keyTakeaways: string[] }, voiceSection: string, lc: LocaleConfig, relevantUrls: string[]): string {
+function buildBlogHtmlPrompt(seedKeyword: string, cluster: Cluster, meta: { h1: string; keyTakeaways: string[] }, voiceSection: string, lc: LocaleConfig, relevantUrls: string[], primaryTarget?: string): string {
   const takeaways = (meta.keyTakeaways ?? []).join(', ');
+  const targetLine = primaryTarget
+    ? `\nWICHTIG — zentrale Leistungsseite: ${primaryTarget} mindestens ZWEIMAL an unterschiedlichen, thematisch passenden Stellen im Fließtext verlinken (natürlicher Ankertext, nicht erzwungen, nicht im MEDIAFIX-Block).`
+    : '';
   const internalLinksSection = relevantUrls.length
     ? `\nINTERNE MEDIAFIX-LINKS (nur aus dieser Liste wählen, 2–4 Stück):
 ${relevantUrls.slice(0, 8).map(u => `- ${u}`).join('\n')}
-Verlinke diese Seiten als echte HTML-Links (<a href="URL">natürlicher Ankertext</a>) an thematisch passenden Stellen im Fließtext — nicht im MEDIAFIX-Block.\n`
+Verlinke diese Seiten als echte HTML-Links (<a href="URL">natürlicher Ankertext</a>) an thematisch passenden Stellen im Fließtext — nicht im MEDIAFIX-Block.${targetLine}\n`
     : '';
   return `Schreibe einen vollständigen informativen Blog-Artikel auf ${lc.contentLang} für WordPress Visual Composer.
 
@@ -454,18 +458,30 @@ function buildFaqHtml(faq: Array<{ question: string; answer: string }>, lc: Loca
 // Zitat, Name, Position). Bewusst KEIN KI-generierter Inhalt. Das dekorative
 // quote.png wird automatisch aus der Mediathek der jeweiligen Länder-Domain
 // gezogen (alle Domains: /wp-content/uploads/2026/07/quote.png).
-function buildExpertBox(_bio: string, _lc: LocaleConfig, domain: string): string {
+// Platzhalter-Beschriftungen der (manuell befüllten) Testimonial-Box je Sprache.
+// Die Box enthält bewusst keinen KI-Text — aber die Hinweis-Labels müssen zum Markt
+// passen, sonst stehen deutsche Platzhalter ("Position bei MEDIAFIX") in IT/FR/NL-Artikeln.
+const TM_LABELS: Record<string, { quote: string; name: string; role: string; photo: string }> = {
+  German:  { quote: 'Zitat hier einfügen …',      name: 'Name', role: 'Position bei MEDIAFIX', photo: 'HIER BILD-URL EINFÜGEN' },
+  English: { quote: 'Insert quote here …',        name: 'Name', role: 'Position at MEDIAFIX',   photo: 'INSERT IMAGE URL HERE' },
+  Dutch:   { quote: 'Citaat hier invoegen …',     name: 'Naam', role: 'Functie bij MEDIAFIX',   photo: 'VOEG HIER DE AFBEELDINGS-URL IN' },
+  French:  { quote: 'Insérer la citation ici …',  name: 'Nom',  role: 'Poste chez MEDIAFIX',    photo: "INSÉRER L'URL DE L'IMAGE ICI" },
+  Italian: { quote: 'Inserire qui la citazione …', name: 'Nome', role: 'Ruolo presso MEDIAFIX',  photo: "INSERIRE QUI L'URL DELL'IMMAGINE" },
+};
+
+function buildExpertBox(_bio: string, lc: LocaleConfig, domain: string): string {
   const quoteMark = `${domain}/wp-content/uploads/2026/07/quote.png`;
+  const t = TM_LABELS[lc.languageName] ?? TM_LABELS.German;
   return `[/vc_column_text][/vc_column][/vc_row]
 [vc_row][vc_column][vc_column_text css=""]
 <div class="mfx-tm">
 <div class="mfx-tm__card">
-<div class="mfx-tm__photo"><img src="HIER BILD-URL EINFÜGEN" alt="Name" /></div>
+<div class="mfx-tm__photo"><img src="${t.photo}" alt="${t.name}" /></div>
 <div class="mfx-tm__content">
 <div class="mfx-tm__mark" aria-hidden="true"><img src="${quoteMark}" alt="" width="118" height="94" /></div>
-<p class="mfx-tm__quote">Zitat hier einfügen …</p>
-<p class="mfx-tm__name">Name</p>
-<p class="mfx-tm__role">Position bei MEDIAFIX</p>
+<p class="mfx-tm__quote">${t.quote}</p>
+<p class="mfx-tm__name">${t.name}</p>
+<p class="mfx-tm__role">${t.role}</p>
 </div>
 </div>
 </div>
@@ -865,6 +881,130 @@ async function removeDeadExternalLinks(html: string): Promise<string> {
   return result;
 }
 
+function isMediafixUrl(u: string): boolean {
+  try {
+    const h = new URL(u).hostname.replace(/^www\./i, '');
+    return /(^|\.)mediafix\.[a-z.]+$/i.test(h) || /(^|\.)mediafixdigitale\.[a-z.]+$/i.test(h);
+  } catch { return false; }
+}
+
+// M7: Jeden internen MEDIAFIX-Link vor der Ausgabe abrufen. Nur direkte 200er bleiben
+// unverändert. Weiterleitungen werden auf ihr kanonisches Ziel umgeschrieben (kein
+// Redirect-Hop im Artikel), bestätigte 404/410/451 werden zu reinem Text entwertet.
+// Bei Netzwerkfehlern/Unklarheit bleibt der Link erhalten — keine falschen Entfernungen.
+// Der CTA-Button (class="button") wird ausgelassen, er wird separat gesetzt.
+async function validateInternalLinks(html: string): Promise<string> {
+  const linkRe = /<a\s+[^>]*href="(https?:\/\/[^"]+)"[^>]*>[\s\S]*?<\/a>/gi;
+  const matches: Array<{ full: string; url: string; innerText: string }> = [];
+  let m: RegExpExecArray | null;
+  const re = new RegExp(linkRe.source, linkRe.flags);
+  while ((m = re.exec(html)) !== null) {
+    if (/class="button"/i.test(m[0])) continue; // CTA separat behandelt
+    if (!isMediafixUrl(m[1])) continue;
+    matches.push({ full: m[0], url: m[1], innerText: m[0].replace(/<[^>]+>/g, '').trim() });
+  }
+  if (!matches.length) return html;
+
+  const unique = Array.from(new Set(matches.map((x) => x.url)));
+  const verdicts = new Map<string, { action: 'keep' | 'drop' | 'rewrite'; target?: string }>();
+
+  const head = (u: string) =>
+    fetch(u, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(6000) });
+
+  await Promise.all(unique.map(async (url) => {
+    try {
+      let res = await head(url);
+      if (res.status === 405 || res.status === 501) {
+        res = await fetch(url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(6000) });
+      }
+      const s = res.status;
+      if (s >= 200 && s < 300) { verdicts.set(url, { action: 'keep' }); return; }
+      if (s >= 300 && s < 400) {
+        const loc = res.headers.get('location');
+        if (loc) {
+          const target = new URL(loc, url).toString();
+          if (isMediafixUrl(target)) {
+            const t = await head(target).catch(() => null);
+            if (t && t.status >= 200 && t.status < 300) {
+              verdicts.set(url, { action: 'rewrite', target }); return;
+            }
+          }
+        }
+        verdicts.set(url, { action: 'drop' }); return;
+      }
+      if (s === 404 || s === 410 || s === 451) { verdicts.set(url, { action: 'drop' }); return; }
+      verdicts.set(url, { action: 'keep' }); // unklarer Code → behalten
+    } catch {
+      verdicts.set(url, { action: 'keep' }); // Netzwerkfehler/Timeout → behalten
+    }
+  }));
+
+  let result = html;
+  for (const match of matches) {
+    const v = verdicts.get(match.url);
+    if (!v || v.action === 'keep') continue;
+    if (v.action === 'drop') {
+      result = result.replace(match.full, match.innerText);
+    } else if (v.action === 'rewrite' && v.target) {
+      result = result.replace(match.full, match.full.replace(`href="${match.url}"`, `href="${v.target}"`));
+    }
+  }
+  return result;
+}
+
+// M6: Faktencheck-Durchlauf. Ein eigener, faktentreuer Claude-Pass prüft den fertigen
+// Text auf prüfbare Aussagen (Zahlen, Maße, Jahre, Kompatibilität, MEDIAFIX-Aussagen),
+// auf Widersprüche zwischen Box/Tabelle/FAQ und auf unbelegte externe Zahlen. Liefert
+// höchstens 10 markierte Punkte für die Prüfliste in Schritt 5 — ändert den Text NICHT.
+// Jeder Fehler (API/Parsing) ergibt eine leere Liste, bricht die Generierung nie ab.
+async function runFactCheck(articleText: string, lc: LocaleConfig): Promise<import('@/types').QualityCheck[]> {
+  const text = articleText.slice(0, 8000);
+  if (text.trim().length < 200) return [];
+  try {
+    const msg = await client.messages.create({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1024,
+      system: `Du bist ein kritischer, faktentreuer Prüfer. Du prüfst AUSSCHLIESSLICH den vorgelegten Text auf ${lc.contentLang}. Du erfindest nichts, holst kein Wissen von außen und schlägst keine Formulierungen vor. Melde nur Punkte, bei denen du dir sicher bist.`,
+      messages: [{ role: 'user', content:
+`Prüfe den folgenden Artikel und melde höchstens 10 belegbare Befunde. Achte auf:
+1. WIDERSPRÜCHE im Text (z. B. Infobox, Tabelle und FAQ nennen unterschiedliche Zahlen/Preise/Maße/Fristen für dieselbe Sache).
+2. UNBELEGTE EXTERNE ZAHLEN: quantitative Aussagen (Prozente, Statistiken, Studienzahlen) OHNE Quellenangabe/Link. MEDIAFIX-eigene Erfahrungswerte ("aus über X Mio. Aufträgen") zählen NICHT als unbelegt.
+3. ZWEIFELHAFTE FAKTEN: Maße, technische Kompatibilität, Jahreszahlen oder Formatangaben, die sachlich falsch wirken.
+
+Gib JEDEN Befund EXAKT in diesem Format aus, nichts davor/danach. Ohne Befund antworte NUR mit: KEINE
+
+###BEFUND###
+Typ: Widerspruch | Unbelegte Zahl | Zweifelhaft
+Problem: [max. 1 Satz, konkret]
+Textstelle: [kurzes wörtliches Zitat aus dem Text]
+
+ARTIKEL:
+${text}` }],
+    });
+    const raw = msg.content[0].type === 'text' ? msg.content[0].text : '';
+    if (/^\s*KEINE\s*$/i.test(raw)) return [];
+    const out: import('@/types').QualityCheck[] = [];
+    const re = /###BEFUND###\s*([\s\S]*?)(?=###BEFUND###|$)/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(raw)) !== null) {
+      const block = m[1];
+      const get = (k: string) => { const mm = block.match(new RegExp(`${k}:\\s*(.+)`)); return mm ? mm[1].trim() : ''; };
+      const typ = get('Typ'), problem = get('Problem'), stelle = get('Textstelle');
+      if (!problem) continue;
+      out.push({
+        category: 'facts',
+        severity: /zweifelhaft/i.test(typ) ? 'info' : 'warn',
+        message: `${typ || 'Befund'}: ${problem}`,
+        excerpt: stelle || undefined,
+      });
+      if (out.length >= 10) break;
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const { cluster, contentType, voiceTranscript, referenceUrl, seedKeyword, serpResults, competitorContent, locale, existingImages }: {
@@ -933,7 +1073,7 @@ export async function POST(req: NextRequest) {
         model: 'claude-sonnet-4-6',
         max_tokens: 8192,
         system: buildSystemBase(locale ?? 'de-DE', lc) + '\n\nAUSGABEFORMAT: Nur WordPress Visual Composer HTML-Quellcode. Kein JSON, kein Markdown, kein erklärender Text.',
-        messages: [{ role: 'user', content: buildBlogHtmlPrompt(seedKeyword, cluster, { h1: meta.h1 ?? '', keyTakeaways: meta.keyTakeaways ?? [] }, voiceSection + serpSection + competitorSection, lc, relevantUrls) }],
+        messages: [{ role: 'user', content: buildBlogHtmlPrompt(seedKeyword, cluster, { h1: meta.h1 ?? '', keyTakeaways: meta.keyTakeaways ?? [] }, voiceSection + serpSection + competitorSection, lc, relevantUrls, referenceUrl?.trim() || relevantUrls[0]) }],
       });
       const rawHtml = htmlMsg.content[0].type === 'text' ? htmlMsg.content[0].text.trim() : '';
 
@@ -1017,8 +1157,28 @@ Firefly: [...]`,
       const faqRaw = faqMsg.content[0].type === 'text' ? faqMsg.content[0].text : '';
       const faqParsed = parseContentBlocks(faqRaw);
 
-      // Bilder aus vorherigem Artikel wiederverwenden falls vorhanden (Locale-Rerun)
-      const images = existingImages?.length ? existingImages : (faqParsed.images ?? []);
+      // M6: Faktencheck parallel anstoßen (läuft überlappend zur Link-Validierung &
+      // Schema-Erstellung, versteckt also die zusätzliche Latenz). Geprüft wird der reine
+      // Artikeltext + FAQ + keyTakeaways — dort stehen die prüfbaren Aussagen.
+      const factCheckPromise = runFactCheck([
+        htmlToPlainText(cleanArticleHtml(rawHtml)),
+        ...(faqParsed.faq ?? []).flatMap((f) => [f.question, f.answer]),
+        (meta.keyTakeaways ?? []).join(' '),
+      ].filter(Boolean).join('\n'), lc);
+
+      // Bilder aus vorherigem Artikel wiederverwenden falls vorhanden (Locale-Rerun):
+      // Das VISUELLE Bild (Firefly-Prompt, englisch = sprachneutral) bleibt identisch,
+      // damit die Redaktion dieselbe Grafik nutzt. Alt-Text und Beschreibung sind aber
+      // sprachspezifisch und werden aus den frisch in der Zielsprache generierten
+      // Bildblöcken übernommen — sonst landen z. B. deutsche Alt-Texte im NL-Artikel.
+      const freshImages = faqParsed.images ?? [];
+      const images = existingImages?.length
+        ? existingImages.map((img, i) => ({
+            ...img,
+            altText: freshImages[i]?.altText || img.altText,
+            description: freshImages[i]?.description || img.description,
+          }))
+        : freshImages;
 
       // TOC, FAQ, Bilder und Expertenbox server-seitig injizieren
       const isoDate = new Date().toISOString().split('T')[0];
@@ -1038,10 +1198,14 @@ Firefly: [...]`,
           })()
         : [];
 
-      const checkedHtml = injectInternalLinks(
+      const linkedHtml = injectInternalLinks(
         await removeDeadExternalLinks(cleanArticleHtml(rawHtml)),
         [...referenceLink, ...(faqParsed.internalLinks ?? [])]
       );
+      // M7: interne Links real abrufen (200 direkt, keine Weiterleitung) — tote raus,
+      // Redirects aufs kanonische Ziel. Läuft NACH der Injektion, prüft also auch die
+      // von Claude inline gesetzten Links und die Referenz-URL.
+      const checkedHtml = await validateInternalLinks(linkedHtml);
       let articleHtml = removeEmptyVcBlocks(injectTocAndFaq(
         checkedHtml,
         faqParsed.faq ?? [],
@@ -1074,6 +1238,18 @@ Firefly: [...]`,
       // Whitespace) zwischen Rows, den Visual Composer sonst als leere Textblöcke rendert.
       const htmlOutput = normalizeVcRows(`${articleHtml}\n${schemas}`);
 
+      // M5: Lokalisierung nach dem Schreiben prüfen (Fließtext + Meta-Felder), Ergebnis
+      // als Prüfliste in Schritt 5 — der Text selbst wird nicht verändert.
+      const checkText = [
+        htmlToPlainText(htmlOutput),
+        meta.seoTitle, meta.seoDescription, (meta.keyTakeaways ?? []).join(' '),
+      ].filter(Boolean).join(' ');
+      // M5 (Lokalisierung) + M6 (Fakten) zusammenführen — eine Prüfliste in Schritt 5.
+      const checks = [
+        ...checkLocalization(checkText, locale ?? 'de-DE'),
+        ...(await factCheckPromise),
+      ];
+
       return NextResponse.json({
         seoText: {
           seoTitle: meta.seoTitle ?? '',
@@ -1092,6 +1268,7 @@ Firefly: [...]`,
           internalLinks: faqParsed.internalLinks ?? [],
           cta: '',
           htmlOutput,
+          checks,
         } satisfies SEOText,
       });
     }
@@ -1115,6 +1292,18 @@ Firefly: [...]`,
     const contentRaw = contentMsg.content[0].type === 'text' ? contentMsg.content[0].text : '';
     const content = parseContentBlocks(contentRaw);
 
+    // M5 (Lokalisierung) + M6 (Fakten) über alle Textfelder der Service-Seite.
+    const serviceCheckText = [
+      meta.seoTitle, meta.seoDescription, (meta.keyTakeaways ?? []).join(' '),
+      content.intro, ...(content.usps ?? []), content.preise, content.howItWorks,
+      content.ursachen, content.cta,
+      ...(content.faq ?? []).flatMap((f) => [f.question, f.answer]),
+    ].filter(Boolean).join(' ');
+    const serviceChecks = [
+      ...checkLocalization(serviceCheckText, locale ?? 'de-DE'),
+      ...(await runFactCheck(serviceCheckText, lc)),
+    ];
+
     const seoText: SEOText = {
       seoTitle: meta.seoTitle ?? '',
       seoDescription: meta.seoDescription ?? '',
@@ -1129,6 +1318,7 @@ Firefly: [...]`,
       ursachen: content.ursachen ?? '',
       faq: content.faq ?? [],
       cta: content.cta ?? '',
+      checks: serviceChecks,
     };
 
     return NextResponse.json({ seoText });
