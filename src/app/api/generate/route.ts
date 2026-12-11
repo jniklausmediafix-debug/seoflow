@@ -6,6 +6,7 @@ import { parseClaudeJson } from '@/lib/parseJson';
 import { getLocaleUrls, getLocaleDomain } from '@/lib/sitemap';
 import { COMPONENT_CSS } from '@/lib/componentCss';
 import { localizationPromptRules, checkLocalization, htmlToPlainText } from '@/lib/localization';
+import { isContentCompetitor } from '@/lib/serpFilter';
 
 function getLocaleConfig(locale?: string): LocaleConfig {
   return LOCALE_CONFIG[locale as LocaleValue] ?? LOCALE_CONFIG['de-DE'];
@@ -1013,7 +1014,7 @@ export async function POST(req: NextRequest) {
       voiceTranscript: string;
       referenceUrl?: string;
       seedKeyword: string;
-      serpResults?: Array<{ position: number; title: string; url: string; description: string }>;
+      serpResults?: Array<{ position: number; title: string; url: string; domain?: string; description: string }>;
       competitorContent?: Array<{ url: string; text: string }>;
       locale?: string;
       existingImages?: import('@/types').ImagePlaceholder[];
@@ -1025,23 +1026,31 @@ export async function POST(req: NextRequest) {
       : '';
 
     const safeHost = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
-    const serpSection = serpResults?.length
-      ? `\nAKTUELLE TOP-${serpResults.length} GOOGLE-ERGEBNISSE (Titel + Snippet der Wettbewerber):\n` +
-        serpResults.map((r) => {
-          const host = safeHost(r.url);
+
+    // Nur inhaltliche Ratgeber-Wettbewerber als Benchmark — Shops/Marktplätze/Video raus.
+    // Im goto-degradierten SERP-Zustand ist der Volltext der Ranking-Seiten meist nicht
+    // beschaffbar; dann sind die echten Titel + Snippets das primäre Wettbewerber-Signal.
+    const contentSerps = (serpResults ?? []).filter((r) => isContentCompetitor(r.url || r.domain || ''));
+    const contentComps = (competitorContent ?? []).filter((c) => isContentCompetitor(c.url));
+
+    const serpSection = contentSerps.length
+      ? `\nAKTUELLE GOOGLE-ERGEBNISSE (echte Ratgeber-Wettbewerber, Titel + Snippet — Shops/Marktplätze ausgeschlossen):\n` +
+        contentSerps.map((r) => {
+          const host = safeHost(r.url) || r.domain;
           const snippet = r.description ? ` — ${r.description}` : '';
           return `#${r.position} ${r.title}${host ? ` (${host})` : ''}${snippet}`;
         }).join('\n')
       : '';
 
-    const avgCompWords = competitorContent?.length
-      ? Math.round(competitorContent.reduce((s, c) => s + c.text.split(/\s+/).length, 0) / competitorContent.length)
+    const avgCompWords = contentComps.length
+      ? Math.round(contentComps.reduce((s, c) => s + c.text.split(/\s+/).length, 0) / contentComps.length)
       : 0;
 
-    const competitorSection = competitorContent?.length
-      ? `\nCONTENT-GAP-ANALYSE (Top-${competitorContent.length} Wettbewerber — aktiver Arbeitsauftrag):\n` +
+    const competitorSection = contentComps.length
+      // Fall A: echter Volltext einzelner Wettbewerber vorhanden → als Tiefen-Benchmark nutzen.
+      ? `\nCONTENT-GAP-ANALYSE (Volltext von ${contentComps.length} Ratgeber-Wettbewerbern — aktiver Arbeitsauftrag):\n` +
         `Ziel-Texttiefe: ~${avgCompWords} Wörter — nicht als Füllvorgabe, sondern als Mindestmaß für vollständige Abdeckung.\n\n` +
-        competitorContent.map((c, i) =>
+        contentComps.map((c, i) =>
           `--- Konkurrent ${i + 1}: ${safeHost(c.url) || c.url} ---\n${c.text.slice(0, 2000)}`
         ).join('\n\n') +
         `\n\nDEINE AUFGABE AUS DIESER ANALYSE:\n` +
@@ -1049,6 +1058,13 @@ export async function POST(req: NextRequest) {
         `2. Integriere diese Lücken als eigenständige Inhalte — tiefer und konkreter als die Wettbewerber, nie oberflächlich.\n` +
         `3. Übernimm KEINEN Text wörtlich. Wo Wettbewerber vage bleiben, liefere spezifische Zahlen, Schritte oder Erklärungen.\n` +
         `4. Ergänze nur, was den Suchintent des Nutzers wirklich weiterbringt — kein Fülltext, kein Wiederholen bereits genannter Punkte.`
+      : contentSerps.length
+      // Fall B: kein Volltext (goto-SERP) → Titel + Snippets oben SIND die Gap-Basis.
+      ? `\nCONTENT-GAP-ANALYSE (aktiver Arbeitsauftrag — Basis sind die Titel + Snippets oben; der Volltext der Ranking-Seiten ist nicht verfügbar):\n` +
+        `1. Leite aus Titeln und Snippets die Teilthemen und Nutzerfragen ab, die die Ratgeber-Wettbewerber abdecken.\n` +
+        `2. Decke diese Themen in deinem Artikel vollständiger und konkreter ab, als es die Snippets andeuten.\n` +
+        `3. Übernimm keinen Text wörtlich; liefere spezifische Zahlen, Schritte und Erklärungen statt Allgemeinplätze.\n` +
+        `4. Shops/Produktlisten sind KEINE inhaltliche Referenz — es geht um Ratgeber-Tiefe, nicht um Angebote.`
       : '';
 
     const isBlog = contentType === 'blog_post';

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isContentCompetitor } from '@/lib/serpFilter';
 
 const TIMEOUT_MS = 10000;
 const MAX_CHARS = 5000;
@@ -76,7 +77,9 @@ export async function POST(req: NextRequest) {
     const { urls }: { urls: string[] } = await req.json();
     if (!urls?.length) return NextResponse.json({ competitors: [] });
 
-    const topUrls = urls.filter(isScrapable).slice(0, MAX_COMPETITORS);
+    // Nur echte Ratgeber-Seiten scrapen — Shops/Marktplätze/Video sind als Artikel-
+    // Wettbewerber wertlos und würden die Content-Gap-Analyse verzerren.
+    const topUrls = urls.filter((u) => isScrapable(u) && isContentCompetitor(u)).slice(0, MAX_COMPETITORS);
     const results = await Promise.all(
       topUrls.map(async (url: string) => {
         const text = await fetchPage(url);
