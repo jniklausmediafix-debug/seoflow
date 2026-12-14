@@ -1,0 +1,34 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { loadStoredFacts, checkDrift } from '@/lib/factbase';
+
+export const dynamic = 'force-dynamic';
+export const maxDuration = 120; // Live-Crawl von ~41 Seiten
+
+// GET /api/factbase            → eingefrorene Faktenbasis (Zusammenfassung)
+// GET /api/factbase?mode=check → live gegen mediafix.de prüfen, Drift zurückgeben
+export async function GET(req: NextRequest) {
+  const mode = req.nextUrl.searchParams.get('mode');
+  const locale = req.nextUrl.searchParams.get('locale') || 'de-DE';
+
+  if (mode === 'check') {
+    try {
+      const report = await checkDrift(locale);
+      return NextResponse.json(report);
+    } catch (err) {
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : 'Faktencheck fehlgeschlagen' },
+        { status: 500 },
+      );
+    }
+  }
+
+  const facts = loadStoredFacts(locale);
+  if (!facts) return NextResponse.json({ error: `Keine Faktenbasis für ${locale}` }, { status: 404 });
+  return NextResponse.json({
+    locale: facts.locale,
+    generatedAt: facts.generatedAt,
+    count: facts.mediaTypes.length,
+    withPrice: facts.mediaTypes.filter((m) => m.abPrice).length,
+    mediaTypes: facts.mediaTypes,
+  });
+}

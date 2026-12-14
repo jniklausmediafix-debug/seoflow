@@ -9,6 +9,7 @@ import Step4VoiceInput from './steps/Step4VoiceInput';
 import Step5Generate from './steps/Step5Generate';
 import Step6Revise from './steps/Step6Revise';
 import LoaderScreen from './LoaderScreen';
+import FactbaseCheck from './FactbaseCheck';
 
 const STEP_LABELS = [
   'Keyword-Input',
@@ -309,6 +310,7 @@ export default function StepWizard() {
       </nav>
 
       {/* Step Content */}
+      {state.step === 1 && <FactbaseCheck />}
       {state.step === 1 && (
         <Step1Keywords
           onSearch={handleSearch}
