@@ -7,6 +7,29 @@ import { getLocaleUrls, getLocaleDomain } from '@/lib/sitemap';
 import { COMPONENT_CSS } from '@/lib/componentCss';
 import { localizationPromptRules, checkLocalization, htmlToPlainText } from '@/lib/localization';
 import { isContentCompetitor } from '@/lib/serpFilter';
+import { getFactsForKeyword, loadStoredFacts } from '@/lib/factbase';
+
+// Verifizierte MEDIAFIX-Fakten als Prompt-Block. Nur echte ab-Preise/Formate aus der
+// Faktenbasis — damit Claude keine Preise/Lieferzeiten mehr erfindet (M4).
+function buildFactsSection(seedKeyword: string, locale: string): string {
+  const fb = loadStoredFacts(locale);
+  const fact = getFactsForKeyword(seedKeyword, locale);
+  const formats = fb?.global.outputFormats ?? 'MP4 (Standard); auf Wunsch DVD, USB-Stick oder Download';
+  const lines: string[] = ['VERIFIZIERTE MEDIAFIX-FAKTEN (NUR diese Werte verwenden — nichts hinzuerfinden):'];
+  if (fact?.abPrice) {
+    lines.push(`- Leistung: ${fact.label}`);
+    lines.push(`- Preis: ab ${fact.abPrice} €${fact.priceUnit ? ' ' + fact.priceUnit : ''} — exakt so nennen ("ab ${fact.abPrice} €"), KEINE andere Zahl oder Preisspanne erfinden`);
+  } else if (fact) {
+    lines.push(`- Leistung: ${fact.label}`);
+    lines.push('- Preis: kein fester ab-Preis (individuelles Angebot) — KEINE konkrete Preiszahl nennen, stattdessen auf kostenlose Beratung / individuelles Angebot verweisen');
+  } else {
+    lines.push('- Für dieses Thema liegt KEIN verifizierter MEDIAFIX-ab-Preis vor — nenne KEINE konkrete MEDIAFIX-Preiszahl, bleibe qualitativ oder verweise auf ein individuelles Angebot');
+  }
+  lines.push(`- Ausgabeformat: ${formats}`);
+  if (fb?.global.bestpreisgarantie) lines.push('- MEDIAFIX gibt Bestpreisgarantie');
+  lines.push('REGEL: Keine anderen konkreten MEDIAFIX-Preise, Lieferzeiten oder Zahlen nennen als die hier gelisteten. Fehlt etwas, qualitativ bleiben oder weglassen.');
+  return '\n' + lines.join('\n') + '\n';
+}
 
 function getLocaleConfig(locale?: string): LocaleConfig {
   return LOCALE_CONFIG[locale as LocaleValue] ?? LOCALE_CONFIG['de-DE'];
@@ -86,7 +109,7 @@ Du bist ein erfahrener SEO- und GEO-Texter für MEDIAFIX (Digitalisierung & Date
 CONTENT-RICHTLINIEN (alle zwingend):
 1. Suchintent dual abdecken: Ratgeber-Teil zuerst, Service-CTA am Ende — sowohl informational als auch kommerziell
 2. Semantische Keywords natürlich einbauen: Hauptkeyword + Variationen + Long-Tail-Problemszenarien — keine mechanische Wiederholung
-3. Konkret und spezifisch: Befehle, Prozentwerte, Kostenrahmen, Produktnamen, Schwellenwerte — keine vagen Allgemeinaussagen
+3. Konkret und spezifisch: Befehle, Prozentwerte, Produktnamen, Schwellenwerte — keine vagen Allgemeinaussagen (MEDIAFIX-Kostenangaben NUR laut den verifizierten MEDIAFIX-Fakten)
 4. FAQ mit echten vollständigen Antworten: mindestens 5 Fragen mit substanziellem Inhalt
 5. Externe Quellen sparsam verlinken: Maximal 3 externe Links pro Artikel, nur für quantitative Aussagen mit konkreten Zahlen oder Studiendaten. Format: <a href="URL" target="_blank" rel="noopener noreferrer">Quellentext</a>. Nur echte, erreichbare URLs verwenden.
 6. Interne Verlinkungen vorschlagen: an relevanten Stellen auf verwandte MEDIAFIX-Servicepages hinweisen
@@ -94,6 +117,11 @@ CONTENT-RICHTLINIEN (alle zwingend):
 8. Alt-Texte keyword-relevant formulieren — kein generisches "Bild von..."
 9. Direkte Antwort zuerst: erster Satz beantwortet Hauptfrage direkt (AI Direct Answer Signal)
 10. keyTakeaways als 3-5 prägnante Fakten — direkt extrahierbar für AI-Snippets
+
+MEDIAFIX-FAKTENTREUE (zwingend, hat Vorrang vor allem anderen):
+- Konkrete MEDIAFIX-Preise, "ab"-Beträge, Lieferzeiten, Bearbeitungszeiten, Ausgabeformate und Garantien NUR nennen, wenn sie im Block "VERIFIZIERTE MEDIAFIX-FAKTEN" dieses Prompts stehen. Niemals eine solche Zahl erfinden, schätzen oder aus Wettbewerbertexten übernehmen.
+- Fehlt ein Wert dort, bleibe qualitativ ("transparente Festpreise", "schnelle, sichere Bearbeitung", "individuelles Angebot") oder lass ihn weg. Lieber keine Zahl als eine falsche.
+- Die Zahl der digitalisierten Medien wird separat per Zähler-Shortcode eingefügt — dafür keine eigene Zahl erfinden.
 
 JSON-AUSGABEREGELN (strikt einhalten):
 - Antworte AUSSCHLIESSLICH mit dem rohen JSON-Objekt, kein Text davor oder danach, keine Markdown-Codeblöcke
@@ -167,7 +195,7 @@ ${voiceSection}
 ${internalLinksSection}
 STIL: 80% informativer Ratgeber, 20% MEDIAFIX-Empfehlung am Ende. Kein Verkaufstext im Hauptteil.
 GEO: Erster Satz beantwortet Hauptfrage direkt. Fachbegriffe definieren. Spezifische Zahlen.
-MEDIAFIX: Experte für Digitalisierung und Datenrettung, über 10 Mio. digitalisierte Medien.
+MEDIAFIX: Experte für Digitalisierung und Datenrettung mit Millionen digitalisierten Medien (die genaue Zahl wird per Zähler-Shortcode eingefügt — keine eigene Zahl erfinden). Preise/Formate nur laut den verifizierten MEDIAFIX-Fakten.
 
 AUSGABE: Nur WordPress-HTML-Quellcode — kein JSON, kein Markdown, keine FAQ, kein erklärender Text danach.
 
@@ -253,7 +281,7 @@ METADATEN-REGELN (strikt einhalten):
 
 SEO-TITLE (max. 60 Zeichen):
 - Haupt-Keyword in den ersten 30 Zeichen — Google fettet Matches, das steigert die CTR direkt
-- Transaktionalen Mehrwert hinzufügen: Preisspanne, "schnell", "professionell", "vor Ort", Garantie
+- Transaktionalen Mehrwert hinzufügen: den verifizierten ab-Preis (falls vorhanden, z.B. "ab 9,99 €"), "schnell", "professionell", Garantie — KEINE erfundene Preisspanne
 - Wettbewerber-Titles aus den SERP-Daten analysieren: welches Muster dominiert? Davon abweichen
 - Kein Keyword-Stuffing, kein generisches "Service" oder "Dienstleistung" als Füllwort
 - Lokalen oder kommerziellen Intent klar signalisieren
@@ -271,7 +299,7 @@ H1 (max. 70 Zeichen, darf anders formuliert sein als Title):
 
 URL-SLUG: Haupt-Keyword, Bindestriche, keine Stopwörter, max. 60 Zeichen
 
-KEYTAKEAWAYS: 4 konkrete Service-Fakten — Reaktionszeiten, Preisrahmen, Erfahrungswerte, Garantien bevorzugen
+KEYTAKEAWAYS: 4 konkrete Service-Fakten — Erfahrungswerte, Garantien, Ausgabeformate; eine Preisangabe NUR als verifizierter ab-Preis aus den Fakten, sonst keine Preiszahl
 
 Antworte NUR mit diesem JSON (kurze Strings, kein Nesting):
 {
@@ -312,7 +340,7 @@ Antworte EXAKT in diesem Format mit den Trennzeichen (kein JSON, kein Markdown):
 [USP 5]
 
 ###PREISE###
-[120-160 Wörter. Realistische Preisspannen mit Zahlen, 3-4 Einflussfaktoren.]
+[120-160 Wörter. Nenne als konkreten Preis AUSSCHLIESSLICH den verifizierten MEDIAFIX-ab-Preis aus den Fakten (falls vorhanden) — keine erfundenen Spannen. Liegt kein ab-Preis vor, bleibe qualitativ ("transparente Festpreise", "individuelles Angebot", kostenlose Beratung). 3-4 preisbeeinflussende Faktoren.]
 
 ###HOW###
 [150-200 Wörter. 4-5 Schritte mit je einem praktischen Hinweis.]
@@ -1067,6 +1095,9 @@ export async function POST(req: NextRequest) {
         `4. Shops/Produktlisten sind KEINE inhaltliche Referenz — es geht um Ratgeber-Tiefe, nicht um Angebote.`
       : '';
 
+    // M4: verifizierte MEDIAFIX-Fakten (ab-Preis/Format) je Seed-Keyword — gegen erfundene Preise.
+    const factsSection = buildFactsSection(seedKeyword, locale ?? 'de-DE');
+
     const isBlog = contentType === 'blog_post';
 
     if (isBlog) {
@@ -1076,7 +1107,7 @@ export async function POST(req: NextRequest) {
           model: 'claude-sonnet-4-6',
           max_tokens: 512,
           system: buildSystemBase(locale ?? 'de-DE', lc),
-          messages: [{ role: 'user', content: buildBlogMetaPrompt(seedKeyword, cluster, voiceSection + serpSection + competitorSection, lc) }],
+          messages: [{ role: 'user', content: buildBlogMetaPrompt(seedKeyword, cluster, factsSection + voiceSection + serpSection + competitorSection, lc) }],
         }),
         getLocaleUrls(locale ?? 'de-DE'),
       ]);
@@ -1089,7 +1120,7 @@ export async function POST(req: NextRequest) {
         model: 'claude-sonnet-4-6',
         max_tokens: 8192,
         system: buildSystemBase(locale ?? 'de-DE', lc) + '\n\nAUSGABEFORMAT: Nur WordPress Visual Composer HTML-Quellcode. Kein JSON, kein Markdown, kein erklärender Text.',
-        messages: [{ role: 'user', content: buildBlogHtmlPrompt(seedKeyword, cluster, { h1: meta.h1 ?? '', keyTakeaways: meta.keyTakeaways ?? [] }, voiceSection + serpSection + competitorSection, lc, relevantUrls, referenceUrl?.trim() || relevantUrls[0]) }],
+        messages: [{ role: 'user', content: buildBlogHtmlPrompt(seedKeyword, cluster, { h1: meta.h1 ?? '', keyTakeaways: meta.keyTakeaways ?? [] }, factsSection + voiceSection + serpSection + competitorSection, lc, relevantUrls, referenceUrl?.trim() || relevantUrls[0]) }],
       });
       const rawHtml = htmlMsg.content[0].type === 'text' ? htmlMsg.content[0].text.trim() : '';
 
@@ -1294,7 +1325,7 @@ Firefly: [...]`,
       model: 'claude-sonnet-4-6',
       max_tokens: 2048,
       system: buildSystemBase(locale ?? 'de-DE', lc),
-      messages: [{ role: 'user', content: buildServiceMetaPrompt(seedKeyword, cluster, voiceSection + serpSection + competitorSection, lc) }],
+      messages: [{ role: 'user', content: buildServiceMetaPrompt(seedKeyword, cluster, factsSection + voiceSection + serpSection + competitorSection, lc) }],
     });
     const metaRaw = metaMsg.content[0].type === 'text' ? metaMsg.content[0].text : '';
     const meta = parseClaudeJson<Pick<SEOText, 'seoTitle' | 'seoDescription' | 'urlSlug' | 'h1' | 'keyTakeaways'>>(metaRaw);
@@ -1303,7 +1334,7 @@ Firefly: [...]`,
       model: 'claude-sonnet-4-6',
       max_tokens: 6000,
       system: `Du bist ein SEO-Texter. Schreibe auf ${lc.contentLang}. Halte dich exakt an das vorgegebene Format mit ###BLOCK###-Trennzeichen. Kein JSON, kein Markdown.`,
-      messages: [{ role: 'user', content: buildServiceContentPrompt(seedKeyword, contentType, cluster, meta, voiceSection + serpSection + competitorSection, lc) }],
+      messages: [{ role: 'user', content: buildServiceContentPrompt(seedKeyword, contentType, cluster, meta, factsSection + voiceSection + serpSection + competitorSection, lc) }],
     });
     const contentRaw = contentMsg.content[0].type === 'text' ? contentMsg.content[0].text : '';
     const content = parseContentBlocks(contentRaw);
