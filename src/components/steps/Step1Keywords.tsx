@@ -11,8 +11,30 @@ interface Props {
   onLocaleChange: (v: LocaleValue) => void;
 }
 
+// Intent-Hinweis: Ein Keyword wie "vhs digitalisieren" ohne transaktionalen Zusatz
+// liefert in Google eher DIY-Anleitungen & Shops. Erst "... lassen"/"Kosten"/"Anbieter"
+// bringt die echte Dienstleister-Konkurrenz (inkl. MEDIAFIX auf #1). Vorerst nur DE-Märkte,
+// weil der Zusatz "lassen" in anderen Sprachen nicht passt.
+const TRANSACTIONAL = ['lassen', 'kosten', 'preis', 'anbieter', 'service', 'dienstleister',
+  'günstig', 'guenstig', 'angebot', 'vergleich', 'test', 'nähe', 'naehe', 'in der nähe'];
+const SERVICE_ACTIONS = ['digitalisier', 'scann', 'umwandel', 'konvertier', 'rippen',
+  'überspiel', 'ueberspiel', 'restaurier', 'datenrettung', 'retten'];
+
+function serviceIntentSuggestion(kw: string, locale: LocaleValue): string | null {
+  if (!locale.startsWith('de')) return null;
+  const t = kw.toLowerCase().trim();
+  if (t.length < 3) return null;
+  if (TRANSACTIONAL.some((m) => t.includes(m))) return null;      // schon transaktional
+  if (!SERVICE_ACTIONS.some((a) => t.includes(a))) return null;   // keine Dienstleistungs-Aktion
+  return `${kw.trim()} lassen`;
+}
+
 export default function Step1Keywords({ onSearch, isLoading, error, locale, onLocaleChange }: Props) {
   const [value, setValue] = useState('');
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null);
+
+  const suggestion = serviceIntentSuggestion(value, locale);
+  const showHint = !!suggestion && suggestion !== dismissedFor && !isLoading;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,6 +87,32 @@ export default function Step1Keywords({ onSearch, isLoading, error, locale, onLo
             disabled={isLoading}
             autoFocus
           />
+
+          {showHint && (
+            <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+              <p className="text-amber-900">
+                <strong>Dienstleistungs-Seite?</strong> „{value.trim()}" allein zeigt in Google eher
+                DIY-Anleitungen &amp; Shops. Für die echte Anbieter-Konkurrenz (MEDIAFIX &amp; Co.)
+                besser transaktional seeden — z.&nbsp;B. mit „lassen", „Kosten" oder „Anbieter".
+              </p>
+              <div className="mt-2 flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => { setValue(suggestion!); setDismissedFor(suggestion); }}
+                  className="rounded-md bg-amber-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-amber-700"
+                >
+                  „{suggestion}" übernehmen
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDismissedFor(suggestion)}
+                  className="text-xs font-medium text-amber-700 hover:underline"
+                >
+                  Ignorieren
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {error && (
