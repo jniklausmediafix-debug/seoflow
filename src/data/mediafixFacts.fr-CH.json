@@ -304,7 +304,7 @@
       "key": "datenrettung-usb",
       "label": "Récupération clé USB",
       "url": "https://mediafix.ch/fr/recuperation-de-donnees-d-une-cle-usb/",
-      "abPrice": "160.00",
+      "abPrice": null,
       "priceUnit": null,
       "group": "datenrettung",
       "httpStatus": 200
@@ -313,7 +313,7 @@
       "key": "datenrettung-sd",
       "label": "Récupération carte SD",
       "url": "https://mediafix.ch/fr/recuperation-de-donnees-d-une-carte-sd/",
-      "abPrice": "160.00",
+      "abPrice": null,
       "priceUnit": null,
       "group": "datenrettung",
       "httpStatus": 200

@@ -142,7 +142,7 @@
       "key": "datenrettung-festplatte",
       "label": "Recupero hard disk",
       "url": "https://mediafixdigitale.it/recupero-dati-hard-disk/",
-      "abPrice": "350,00",
+      "abPrice": null,
       "priceUnit": null,
       "group": "datenrettung",
       "httpStatus": 200
@@ -151,7 +151,7 @@
       "key": "datenrettung-usb",
       "label": "Recupero chiavetta USB",
       "url": "https://mediafixdigitale.it/recupero-dati-chiavetta-usb/",
-      "abPrice": "99,00",
+      "abPrice": null,
       "priceUnit": null,
       "group": "datenrettung",
       "httpStatus": 200
@@ -160,7 +160,7 @@
       "key": "datenrettung-sd",
       "label": "Recupero scheda SD",
       "url": "https://mediafixdigitale.it/recupero-dati-scheda-sd/",
-      "abPrice": "89,00",
+      "abPrice": null,
       "priceUnit": null,
       "group": "datenrettung",
       "httpStatus": 200

@@ -81,6 +81,8 @@ async function build(cfg) {
       status = st;
       if (html) abPrice = extractPrice(strip(html), cfg);
     } catch (e) { status = -1; }
+    // Datenrettung ist immer individuell (Staffel simple/komplex × Kapazität) – nie ein ab-Preis.
+    if (m.group === 'datenrettung') abPrice = null;
     out.mediaTypes.push({
       key: m.key, label: m.label, url,
       abPrice, priceUnit: abPrice ? (cfg.units[m.group] ?? null) : null, group: m.group, httpStatus: status,

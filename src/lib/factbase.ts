@@ -137,7 +137,8 @@ export async function crawlLiveFacts(locale = 'de-DE'): Promise<MediaFact[]> {
       const m = src.mediaTypes[idx];
       const url = `${src.origin}${src.pathPrefix ?? ''}/${m.slug}/`;
       const { status, text } = await fetchText(url);
-      const abPrice = text ? extractPrice(text, src) : null;
+      // Datenrettung ist immer individuell (Staffel simple/komplex × Kapazität) – nie ein ab-Preis.
+      const abPrice = m.group === 'datenrettung' ? null : (text ? extractPrice(text, src) : null);
       results[idx] = {
         key: m.key, label: m.label, url,
         abPrice, priceUnit: abPrice ? src.units[m.group] ?? null : null,
