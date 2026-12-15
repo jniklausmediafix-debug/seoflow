@@ -982,6 +982,40 @@ async function validateInternalLinks(html: string): Promise<string> {
   return result;
 }
 
+// M7 für den CTA-Button: validateInternalLinks überspringt class="button" bewusst, und die
+// gewählte Referenz-/Leistungsseite wird erst NACH der Link-Prüfung in den Button gesetzt.
+// Darum hier separat prüfen: direktes 2xx behalten, Redirect aufs kanonische (MEDIAFIX-)Ziel
+// umschreiben, bestätigt tote URL (404/410/451 bzw. Redirect ins Leere) auf die Länder-
+// Startseite zurückfallen — kein 404 im wichtigsten Link. Bei Netzwerkfehler/unklarem Code
+// bleibt die bewusste Wahl erhalten (wie bei den Inline-Links).
+async function resolveCtaHref(url: string, fallback: string): Promise<string> {
+  const head = (u: string) =>
+    fetch(u, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(6000) });
+  try {
+    let res = await head(url);
+    if (res.status === 405 || res.status === 501) {
+      res = await fetch(url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(6000) });
+    }
+    const s = res.status;
+    if (s >= 200 && s < 300) return url;
+    if (s >= 300 && s < 400) {
+      const loc = res.headers.get('location');
+      if (loc) {
+        const target = new URL(loc, url).toString();
+        if (isMediafixUrl(target)) {
+          const t = await head(target).catch(() => null);
+          if (t && t.status >= 200 && t.status < 300) return target;
+        }
+      }
+      return fallback;
+    }
+    if (s === 404 || s === 410 || s === 451) return fallback;
+    return url; // unklarer Code → bewusste Wahl behalten
+  } catch {
+    return url; // Netzwerkfehler/Timeout → bewusste Wahl behalten
+  }
+}
+
 // M6: Faktencheck-Durchlauf. Ein eigener, faktentreuer Claude-Pass prüft den fertigen
 // Text auf prüfbare Aussagen (Zahlen, Maße, Jahre, Kompatibilität, MEDIAFIX-Aussagen),
 // auf Widersprüche zwischen Box/Tabelle/FAQ und auf unbelegte externe Zahlen. Liefert
@@ -1262,13 +1296,19 @@ Firefly: [...]`,
         faqParsed.expertBio,
         getLocaleDomain(locale ?? 'de-DE')
       ));
-      // Referenz-URL immer in CTA-Button einsetzen
-      if (referenceUrl?.trim()) {
-        articleHtml = articleHtml.replace(
-          /<a(\s+class="button"\s+href=")https:\/\/mediafix\.de\/"/g,
-          `<a$1${referenceUrl}"`
-        );
-      }
+      // CTA-Button-Ziel bestimmen und einsetzen. Der Button trägt im Prompt-Template fest
+      // href="https://mediafix.de/"; das wird hier ersetzt durch:
+      //  - die gewählte Referenz-/Leistungsseite, ABER vorher per resolveCtaHref auf 200
+      //    geprüft (M7 deckt den CTA sonst nicht ab) — tote URL → Länder-Startseite;
+      //  - ohne Referenz-URL: die Länder-Startseite der Locale (statt hartkodiert .de).
+      const localeHome = `${getLocaleDomain(locale ?? 'de-DE')}/`;
+      const ctaHref = referenceUrl?.trim()
+        ? await resolveCtaHref(referenceUrl.trim(), localeHome)
+        : localeHome;
+      articleHtml = articleHtml.replace(
+        /<a(\s+class="button"\s+href=")https:\/\/mediafix\.de\/"/g,
+        `<a$1${ctaHref}"`
+      );
 
       const schemas = buildBlogSchemas(
         meta.h1 ?? '',
