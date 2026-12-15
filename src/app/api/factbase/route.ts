@@ -11,9 +11,12 @@ export async function GET(req: NextRequest) {
   const locale = req.nextUrl.searchParams.get('locale') || 'de-DE';
 
   if (mode === 'check') {
+    if (!loadStoredFacts(locale)) {
+      return NextResponse.json({ locale, hasFactbase: false });
+    }
     try {
       const report = await checkDrift(locale);
-      return NextResponse.json(report);
+      return NextResponse.json({ ...report, hasFactbase: true });
     } catch (err) {
       return NextResponse.json(
         { error: err instanceof Error ? err.message : 'Faktencheck fehlgeschlagen' },

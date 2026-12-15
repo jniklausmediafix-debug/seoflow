@@ -5,6 +5,7 @@ import { useState } from 'react';
 interface DriftChange { key: string; label: string; url: string; stored: string | null; live: string | null }
 interface DriftReport {
   locale: string;
+  hasFactbase?: boolean;
   checkedAt: string;
   storedGeneratedAt: string | null;
   total: number;
@@ -12,6 +13,13 @@ interface DriftReport {
   changes: DriftChange[];
   unreachable: Array<{ key: string; label: string; status: number }>;
 }
+
+const LOCALE_LABELS: Record<string, string> = {
+  'de-DE': 'Deutschland', 'de-AT': 'Österreich', 'de-CH': 'Schweiz (DE)',
+  'fr-FR': 'Frankreich', 'fr-CH': 'Schweiz (FR)', 'fr-BE': 'Belgien (FR)',
+  'nl-NL': 'Niederlande', 'nl-BE': 'Belgien (NL)', 'en-GB': 'UK', 'en-US': 'USA',
+  'it-IT': 'Italien', 'it-CH': 'Schweiz (IT)',
+};
 
 function fmtDate(iso: string | null): string {
   if (!iso) return '—';
@@ -22,16 +30,18 @@ function fmtDate(iso: string | null): string {
 
 const price = (p: string | null) => (p ? `ab ${p} €` : 'kein Festpreis');
 
-export default function FactbaseCheck() {
+export default function FactbaseCheck({ locale = 'de-DE' }: { locale?: string }) {
   const [status, setStatus] = useState<'idle' | 'checking' | 'done' | 'error'>('idle');
   const [report, setReport] = useState<DriftReport | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const marketLabel = LOCALE_LABELS[locale] ?? locale;
 
   const runCheck = async () => {
     setStatus('checking');
     setErrorMsg(null);
     try {
-      const res = await fetch('/api/factbase?mode=check');
+      const res = await fetch(`/api/factbase?mode=check&locale=${encodeURIComponent(locale)}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Prüfung fehlgeschlagen');
       setReport(data as DriftReport);
@@ -46,9 +56,9 @@ export default function FactbaseCheck() {
     <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">MEDIAFIX-Faktenbasis</h3>
+          <h3 className="text-sm font-semibold text-slate-900">MEDIAFIX-Faktenbasis — {marketLabel}</h3>
           <p className="text-xs text-slate-500">
-            ab-Preise &amp; Formate aus mediafix.de — gegen die Live-Seiten prüfen, bevor du Texte erzeugst.
+            ab-Preise &amp; Formate für diesen Markt — gegen die Live-Seiten prüfen, bevor du Texte erzeugst.
           </p>
         </div>
         <button
@@ -80,7 +90,14 @@ export default function FactbaseCheck() {
         <div className="mt-3 rounded-lg bg-red-50 p-2.5 text-xs text-red-700">{errorMsg}</div>
       )}
 
-      {status === 'done' && report && (
+      {status === 'done' && report && report.hasFactbase === false && (
+        <div className="mt-3 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600">
+          Für den Markt <strong>{marketLabel}</strong> gibt es noch keine Faktenbasis — für diesen Markt werden
+          vorsorglich keine MEDIAFIX-Preise in den Texten genannt.
+        </div>
+      )}
+
+      {status === 'done' && report && report.hasFactbase !== false && (
         <div className="mt-3 space-y-2 text-xs">
           {report.upToDate ? (
             <div className="flex items-center gap-2 rounded-lg bg-emerald-50 p-2.5 text-emerald-800">

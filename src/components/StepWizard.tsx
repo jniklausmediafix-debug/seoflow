@@ -310,7 +310,7 @@ export default function StepWizard() {
       </nav>
 
       {/* Step Content */}
-      {state.step === 1 && <FactbaseCheck />}
+      {state.step === 1 && <FactbaseCheck locale={state.locale} />}
       {state.step === 1 && (
         <Step1Keywords
           onSearch={handleSearch}

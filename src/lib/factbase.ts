@@ -3,6 +3,8 @@
 // Laufzeit (kein Netz) und kann sie auf Knopfdruck gegen die Live-Seiten validieren.
 import sourcesDe from '@/data/mediafixSources.de-DE.json';
 import storedDe from '@/data/mediafixFacts.de-DE.json';
+import sourcesAt from '@/data/mediafixSources.de-AT.json';
+import storedAt from '@/data/mediafixFacts.de-AT.json';
 
 export interface MediaFact {
   key: string;
@@ -36,8 +38,14 @@ interface Sources {
   mediaTypes: SourceEntry[];
 }
 
-const SOURCES: Record<string, Sources> = { 'de-DE': sourcesDe as Sources };
-const STORED: Record<string, Factbase> = { 'de-DE': storedDe as Factbase };
+const SOURCES: Record<string, Sources> = {
+  'de-DE': sourcesDe as Sources,
+  'de-AT': sourcesAt as Sources,
+};
+const STORED: Record<string, Factbase> = {
+  'de-DE': storedDe as Factbase,
+  'de-AT': storedAt as Factbase,
+};
 
 export function loadStoredFacts(locale = 'de-DE'): Factbase | null {
   return STORED[locale] ?? null;

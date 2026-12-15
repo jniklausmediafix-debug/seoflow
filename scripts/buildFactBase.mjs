@@ -34,7 +34,7 @@ async function build(cfg) {
   const out = {
     locale: cfg.locale, origin: cfg.origin, phone: cfg.phone,
     generatedAt: new Date().toISOString(),
-    source: 'mediafix.de Hubseiten (Headline-ab-Preis), automatisch gecrawlt',
+    source: `${cfg.origin.replace(/^https?:\/\//, '')} Hubseiten (Headline-ab-Preis), automatisch gecrawlt`,
     global: {
       outputFormats: 'MP4 (Standard); auf Wunsch zusätzlich DVD, USB-Stick oder Download',
       counterShortcode: '[mf-counter show="media" round="on"]',
@@ -76,4 +76,9 @@ async function build(cfg) {
   console.log(`\n✓ ${file}\n  ${out.mediaTypes.length} Medientypen, davon ${withPrice} mit ab-Preis.`);
 }
 
-await build(await loadSources('de-DE'));
+// Locale(s) aus argv, Default de-DE. Beispiel: node scripts/buildFactBase.mjs de-AT de-DE
+const locales = process.argv.slice(2).length ? process.argv.slice(2) : ['de-DE'];
+for (const loc of locales) {
+  console.log(`\n=== ${loc} ===`);
+  await build(await loadSources(loc));
+}

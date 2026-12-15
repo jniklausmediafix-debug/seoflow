@@ -1,0 +1,384 @@
+{
+  "locale": "de-AT",
+  "origin": "https://mediafix.at",
+  "phone": "",
+  "generatedAt": "2026-12-15T00:50:23.840Z",
+  "source": "mediafix.at Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
+  "global": {
+    "outputFormats": "MP4 (Standard); auf Wunsch zusätzlich DVD, USB-Stick oder Download",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": true,
+    "hinweis": "Preise sind Headline-ab-Preise der jeweiligen Hubseite, Staffel-/Qualitätspreise siehe Preis-Leistungs-Verzeichnis. Nur verifizierte Werte verwenden, nichts hinzuerfinden."
+  },
+  "mediaTypes": [
+    {
+      "key": "vhs",
+      "label": "VHS",
+      "url": "https://mediafix.at/vhs-digitalisieren/",
+      "abPrice": "12,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "videokassetten",
+      "label": "Videokassetten",
+      "url": "https://mediafix.at/videokassetten-digitalisieren/",
+      "abPrice": "12,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video8",
+      "label": "Video 8",
+      "url": "https://mediafix.at/video-8-digitalisieren/",
+      "abPrice": "12,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "hi8",
+      "label": "Hi8",
+      "url": "https://mediafix.at/hi8-digitalisieren/",
+      "abPrice": "12,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "digital8",
+      "label": "Digital8",
+      "url": "https://mediafix.at/digital8-digitalisieren/",
+      "abPrice": "12,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "minidv",
+      "label": "MiniDV",
+      "url": "https://mediafix.at/minidv-digitalisieren/",
+      "abPrice": "12,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "vhs-c",
+      "label": "VHS-C",
+      "url": "https://mediafix.at/vhs-c-digitalisieren/",
+      "abPrice": "12,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "s-vhs",
+      "label": "S-VHS",
+      "url": "https://mediafix.at/s-vhs-digitalisieren/",
+      "abPrice": "12,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "betamax",
+      "label": "Betamax",
+      "url": "https://mediafix.at/betamax-digitalisieren/",
+      "abPrice": "24,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "u-matic",
+      "label": "U-matic",
+      "url": "https://mediafix.at/u-matic-digitalisieren/",
+      "abPrice": "24,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video2000",
+      "label": "Video 2000",
+      "url": "https://mediafix.at/video-2000-digitalisieren/",
+      "abPrice": "24,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "dvcam",
+      "label": "DVCAM",
+      "url": "https://mediafix.at/dvcam-digitalisieren/",
+      "abPrice": "24,99",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "super8",
+      "label": "Super 8",
+      "url": "https://mediafix.at/super-8-digitalisieren/",
+      "abPrice": "8,99",
+      "priceUnit": "pro Film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "normal8",
+      "label": "Normal 8",
+      "url": "https://mediafix.at/normal-8-digitalisieren/",
+      "abPrice": "8,99",
+      "priceUnit": "pro Film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "16mm",
+      "label": "16-mm-Film",
+      "url": "https://mediafix.at/16-mm-digitalisieren/",
+      "abPrice": "29,99",
+      "priceUnit": "pro Film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "schmalfilme",
+      "label": "Schmalfilme",
+      "url": "https://mediafix.at/schmalfilme-digitalisieren/",
+      "abPrice": "8,99",
+      "priceUnit": "pro Film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "dias",
+      "label": "Dias",
+      "url": "https://mediafix.at/dias-digitalisieren/",
+      "abPrice": "0,19",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "negative",
+      "label": "Negative",
+      "url": "https://mediafix.at/negative-digitalisieren/",
+      "abPrice": "0,26",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotos",
+      "label": "Fotos",
+      "url": "https://mediafix.at/fotos-digitalisieren/",
+      "abPrice": "0,25",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotoalben",
+      "label": "Fotoalben",
+      "url": "https://mediafix.at/fotoalben-digitalisieren/",
+      "abPrice": "0,55",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "mittelformate",
+      "label": "Mittelformate",
+      "url": "https://mediafix.at/mittelformate-digitalisieren/",
+      "abPrice": "0,84",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "grossformate",
+      "label": "Großformate",
+      "url": "https://mediafix.at/grossformate-digitalisieren/",
+      "abPrice": "3,09",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "aps",
+      "label": "APS-Filme",
+      "url": "https://mediafix.at/aps-filme-digitalisieren/",
+      "abPrice": "0,25",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "instamatic",
+      "label": "Instamatic",
+      "url": "https://mediafix.at/instamatic-digitalisieren/",
+      "abPrice": "0,45",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "minox",
+      "label": "Minox",
+      "url": "https://mediafix.at/minox-digitalisieren/",
+      "abPrice": "0,45",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "panorama",
+      "label": "Panorama",
+      "url": "https://mediafix.at/panorama-digitalisieren/",
+      "abPrice": "0,45",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "pocket",
+      "label": "Pocketformate",
+      "url": "https://mediafix.at/pocket-digitalisieren/",
+      "abPrice": "0,45",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "halbformate",
+      "label": "Halbformate",
+      "url": "https://mediafix.at/halbformate-digitalisieren/",
+      "abPrice": "0,45",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "sonderformate",
+      "label": "Sonderformate",
+      "url": "https://mediafix.at/sonderformate-digitalisieren/",
+      "abPrice": "0,45",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "hasselblad",
+      "label": "Hasselblad",
+      "url": "https://mediafix.at/hasselblad-digitalisierung/",
+      "abPrice": "3,79",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "musikkassetten",
+      "label": "Musikkassetten",
+      "url": "https://mediafix.at/musikkassetten-digitalisieren/",
+      "abPrice": "10,99",
+      "priceUnit": "pro Kassette",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "tonbaender",
+      "label": "Tonbänder",
+      "url": "https://mediafix.at/tonbaender-digitalisieren/",
+      "abPrice": "10,99",
+      "priceUnit": "pro Kassette",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "dat",
+      "label": "DAT-Kassetten",
+      "url": "https://mediafix.at/dat-kassetten-digitalisieren/",
+      "abPrice": "10,99",
+      "priceUnit": "pro Kassette",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "cd-dvd",
+      "label": "CD/DVD",
+      "url": "https://mediafix.at/cd-dvd-digitalisieren/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "daten",
+      "httpStatus": 200
+    },
+    {
+      "key": "dokumente",
+      "label": "Dokumente",
+      "url": "https://mediafix.at/dokumente-scannen/",
+      "abPrice": "0,06",
+      "priceUnit": "pro Seite",
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "visitenkarten",
+      "label": "Visitenkarten",
+      "url": "https://mediafix.at/visitenkarten-scannen/",
+      "abPrice": "0,59",
+      "priceUnit": "pro Seite",
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "mikrofilme",
+      "label": "Mikrofilme",
+      "url": "https://mediafix.at/mikrofilme-digitalisieren/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "archive",
+      "label": "Archive",
+      "url": "https://mediafix.at/archive-digitalisieren/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-festplatte",
+      "label": "Datenrettung Festplatte",
+      "url": "https://mediafix.at/datenrettung-festplatte/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-usb",
+      "label": "Datenrettung USB-Stick",
+      "url": "https://mediafix.at/datenrettung-usb-stick/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-sd",
+      "label": "Datenrettung SD-Karte",
+      "url": "https://mediafix.at/datenrettung-sd-karte/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    }
+  ]
+}
