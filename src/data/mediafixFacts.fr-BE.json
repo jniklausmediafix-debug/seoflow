@@ -238,15 +238,6 @@
       "httpStatus": 200
     },
     {
-      "key": "hasselblad",
-      "label": "Hasselblad",
-      "url": "https://mediafix.be/numerisation-hd-avec-le-scanner-hasselblad-flextight-x5/",
-      "abPrice": null,
-      "priceUnit": null,
-      "group": "bild",
-      "httpStatus": 404
-    },
-    {
       "key": "musikkassetten",
       "label": "Cassettes audio",
       "url": "https://mediafix.be/numerisation-cassettes-audio/",

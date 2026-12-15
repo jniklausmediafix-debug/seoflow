@@ -187,12 +187,6 @@
       "group": "bild"
     },
     {
-      "key": "hasselblad",
-      "label": "Hasselblad",
-      "slug": "numerisation-hd-avec-le-scanner-hasselblad-flextight-x5",
-      "group": "bild"
-    },
-    {
       "key": "musikkassetten",
       "label": "Cassettes audio",
       "slug": "numerisation-cassettes-audio",
