@@ -30,6 +30,7 @@ export const LOCALE_L10N: Record<string, L10nRules> = {
   'de-AT': EUR(false, 'Sie (formell)'),
   'de-CH': { currencyCode: 'CHF', currencySymbol: 'CHF', forbiddenCurrency: ['€', '£', '$'], noEszett: true, addressForm: 'Sie (formell)' },
   'en-GB': { currencyCode: 'GBP', currencySymbol: '£', forbiddenCurrency: ['€', 'CHF', '$'], noEszett: false, addressForm: 'formal "you"' },
+  'en-US': EUR(false, 'formal "you"'),
   'nl-NL': EUR(false, 'u (formell)'),
   'nl-BE': EUR(false, 'u (formell)'),
   'fr-FR': EUR(false, 'vous (formell)'),

@@ -88,6 +88,7 @@ export const LOCALES = [
   { value: 'de-AT' as const, label: 'Österreich', flag: '🇦🇹' },
   { value: 'de-CH' as const, label: 'Schweiz DE', flag: '🇨🇭' },
   { value: 'en-GB' as const, label: 'UK / IE', flag: '🇬🇧' },
+  { value: 'en-US' as const, label: 'USA', flag: '🇺🇸' },
   { value: 'nl-NL' as const, label: 'Nederland', flag: '🇳🇱' },
   { value: 'nl-BE' as const, label: 'België NL', flag: '🇧🇪' },
   { value: 'fr-FR' as const, label: 'France', flag: '🇫🇷' },
@@ -141,6 +142,14 @@ export const LOCALE_CONFIG: Record<LocaleValue, LocaleConfig> = {
   'en-GB': {
     locationName: 'United Kingdom', languageName: 'English', whisperLang: 'en',
     contentLang: 'Englisch',
+    tocTitle: 'Table of Contents', tocToggleHide: 'Hide', tocToggleShow: 'Show',
+    readTimeFn: (m) => `Reading time: approx. ${m} minutes`,
+    faqHeadline: 'Frequently Asked Questions',
+    expertLabel: 'Expert Tip', expertBadge: 'Data Recovery<br>Expert', expertJobTitle: 'MEDIAFIX Data Recovery Expert',
+  },
+  'en-US': {
+    locationName: 'United States', languageName: 'English', whisperLang: 'en',
+    contentLang: 'Englisch (USA)',
     tocTitle: 'Table of Contents', tocToggleHide: 'Hide', tocToggleShow: 'Show',
     readTimeFn: (m) => `Reading time: approx. ${m} minutes`,
     faqHeadline: 'Frequently Asked Questions',
