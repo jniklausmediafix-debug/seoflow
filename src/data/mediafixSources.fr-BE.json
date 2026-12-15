@@ -1,0 +1,244 @@
+{
+  "locale": "fr-BE",
+  "origin": "https://mediafix.be",
+  "pathPrefix": "",
+  "phone": "",
+  "currency": "EUR",
+  "fromWords": [
+    "à partir de",
+    "a partir de",
+    "dès",
+    "des"
+  ],
+  "proseTrap": [
+    "acquisition",
+    "scanner",
+    "coûte",
+    "coûteux",
+    "cher",
+    "appareil",
+    "achat",
+    "acheter"
+  ],
+  "units": {
+    "video": "par cassette",
+    "film": "par film",
+    "bild": "par pièce",
+    "audio": "par cassette",
+    "daten": "par support",
+    "dokument": "par page",
+    "datenrettung": null
+  },
+  "global": {
+    "outputFormats": "MP4 (standard) ; sur demande aussi DVD, clé USB ou téléchargement",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": false,
+    "hinweis": "Prix de départ (à partir de) de chaque page (mediafix.be, FR), en EUR. Uniquement des valeurs vérifiées."
+  },
+  "mediaTypes": [
+    {
+      "key": "vhs",
+      "label": "VHS",
+      "slug": "numerisation-vhs",
+      "group": "video"
+    },
+    {
+      "key": "videokassetten",
+      "label": "Cassettes vidéo",
+      "slug": "numerisation-cassettes-video",
+      "group": "video"
+    },
+    {
+      "key": "video8",
+      "label": "Video 8",
+      "slug": "numerisation-video-8",
+      "group": "video"
+    },
+    {
+      "key": "hi8",
+      "label": "Hi8",
+      "slug": "numerisation-hi8",
+      "group": "video"
+    },
+    {
+      "key": "digital8",
+      "label": "Digital8",
+      "slug": "numerisation-digital-8",
+      "group": "video"
+    },
+    {
+      "key": "minidv",
+      "label": "MiniDV",
+      "slug": "numerisation-minidv",
+      "group": "video"
+    },
+    {
+      "key": "vhs-c",
+      "label": "VHS-C",
+      "slug": "numerisation-vhs-c",
+      "group": "video"
+    },
+    {
+      "key": "s-vhs",
+      "label": "S-VHS",
+      "slug": "numerisation-s-vhs-et-s-vhs-c",
+      "group": "video"
+    },
+    {
+      "key": "betamax",
+      "label": "Betamax",
+      "slug": "numerisation-betacam-betamax",
+      "group": "video"
+    },
+    {
+      "key": "u-matic",
+      "label": "U-matic",
+      "slug": "numerisation-u-matic",
+      "group": "video"
+    },
+    {
+      "key": "video2000",
+      "label": "Video 2000",
+      "slug": "numerisation-de-video-2000",
+      "group": "video"
+    },
+    {
+      "key": "super8",
+      "label": "Super 8",
+      "slug": "numerisation-super8",
+      "group": "film"
+    },
+    {
+      "key": "dias",
+      "label": "Diapositives",
+      "slug": "numerisation-diapositives",
+      "group": "bild"
+    },
+    {
+      "key": "negative",
+      "label": "Négatifs",
+      "slug": "numerisation-negatifs",
+      "group": "bild"
+    },
+    {
+      "key": "fotos",
+      "label": "Photos",
+      "slug": "numerisation-photos",
+      "group": "bild"
+    },
+    {
+      "key": "fotoalben",
+      "label": "Albums photos",
+      "slug": "numerisation-albums-photos",
+      "group": "bild"
+    },
+    {
+      "key": "mittelformate",
+      "label": "Moyen format",
+      "slug": "numerisation-moyen-format",
+      "group": "bild"
+    },
+    {
+      "key": "grossformate",
+      "label": "Grand format",
+      "slug": "numerisation-grand-format",
+      "group": "bild"
+    },
+    {
+      "key": "aps",
+      "label": "Films APS",
+      "slug": "numeriser-des-pellicules-aps",
+      "group": "bild"
+    },
+    {
+      "key": "instamatic",
+      "label": "Instamatic",
+      "slug": "numeriser-des-instamatic",
+      "group": "bild"
+    },
+    {
+      "key": "minox",
+      "label": "Minox",
+      "slug": "numeriser-images-minox",
+      "group": "bild"
+    },
+    {
+      "key": "panorama",
+      "label": "Panorama",
+      "slug": "numeriser-des-images-panoramiques",
+      "group": "bild"
+    },
+    {
+      "key": "pocket",
+      "label": "Pocket",
+      "slug": "numeriser-images-pocket",
+      "group": "bild"
+    },
+    {
+      "key": "halbformate",
+      "label": "Demi-format",
+      "slug": "numeriser-des-images-demi-format",
+      "group": "bild"
+    },
+    {
+      "key": "sonderformate",
+      "label": "Formats spéciaux",
+      "slug": "numerisation-formats-speciaux",
+      "group": "bild"
+    },
+    {
+      "key": "hasselblad",
+      "label": "Hasselblad",
+      "slug": "numerisation-hd-avec-le-scanner-hasselblad-flextight-x5",
+      "group": "bild"
+    },
+    {
+      "key": "musikkassetten",
+      "label": "Cassettes audio",
+      "slug": "numerisation-cassettes-audio",
+      "group": "audio"
+    },
+    {
+      "key": "tonbaender",
+      "label": "Bandes magnétiques",
+      "slug": "numerisation-bandes-magnetiques-audio",
+      "group": "audio"
+    },
+    {
+      "key": "mikrofilme",
+      "label": "Microformes",
+      "slug": "numerisation-de-microformes",
+      "group": "dokument"
+    },
+    {
+      "key": "archive",
+      "label": "Archives",
+      "slug": "numerisation-darchives",
+      "group": "dokument"
+    },
+    {
+      "key": "visitenkarten",
+      "label": "Cartes de visite",
+      "slug": "numeriser-des-cartes-de-visite",
+      "group": "dokument"
+    },
+    {
+      "key": "datenrettung-festplatte",
+      "label": "Récupération disque dur",
+      "slug": "recuperation-donnees-disque-dur",
+      "group": "datenrettung"
+    },
+    {
+      "key": "datenrettung-usb",
+      "label": "Récupération clé USB",
+      "slug": "recuperation-de-donnees-d-une-cle-usb",
+      "group": "datenrettung"
+    },
+    {
+      "key": "datenrettung-sd",
+      "label": "Récupération carte SD",
+      "slug": "recuperation-de-donnees-d-une-carte-sd",
+      "group": "datenrettung"
+    }
+  ]
+}

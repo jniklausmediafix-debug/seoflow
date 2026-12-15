@@ -4,6 +4,7 @@
   "pathPrefix": "",
   "phone": "",
   "currency": "GBP",
+  "extractor": "en",
   "fromWords": ["from"],
   "proseTrap": ["expensive", "upwards", "buy your own", "purchase a", "cost of a", "a good scanner"],
   "units": {

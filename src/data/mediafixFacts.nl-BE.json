@@ -1,0 +1,322 @@
+{
+  "locale": "nl-BE",
+  "origin": "https://mediafix.be",
+  "phone": "",
+  "currency": "EUR",
+  "generatedAt": "2026-12-15T22:12:42.129Z",
+  "source": "mediafix.be Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
+  "global": {
+    "outputFormats": "MP4 (standaard); op verzoek ook DVD, USB-stick of download",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": false,
+    "hinweis": "Vanaf-prijs van elke servicepagina (mediafix.be, NL), in EUR. Alleen geverifieerde waarden."
+  },
+  "mediaTypes": [
+    {
+      "key": "vhs",
+      "label": "VHS",
+      "url": "https://mediafix.be/vhs-digitaliseren/",
+      "abPrice": "6,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "videokassetten",
+      "label": "Videobanden",
+      "url": "https://mediafix.be/videobanden-digitaliseren/",
+      "abPrice": "6,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video8",
+      "label": "Video 8",
+      "url": "https://mediafix.be/video-8-digitaliseren/",
+      "abPrice": "6,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "hi8",
+      "label": "Hi8",
+      "url": "https://mediafix.be/hi8-digitaliseren/",
+      "abPrice": "6,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "digital8",
+      "label": "Digital8",
+      "url": "https://mediafix.be/digital8-digitaliseren/",
+      "abPrice": "6,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "minidv",
+      "label": "MiniDV",
+      "url": "https://mediafix.be/minidv-digitaliseren/",
+      "abPrice": "6,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "vhs-c",
+      "label": "VHS-C",
+      "url": "https://mediafix.be/vhs-c-digitaliseren/",
+      "abPrice": "6,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "s-vhs",
+      "label": "S-VHS",
+      "url": "https://mediafix.be/s-vhs-digitaliseren/",
+      "abPrice": "11,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "betamax",
+      "label": "Betamax",
+      "url": "https://mediafix.be/betamax-digitaliseren/",
+      "abPrice": "22,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "u-matic",
+      "label": "U-matic",
+      "url": "https://mediafix.be/u-matic-digitaliseren/",
+      "abPrice": "22,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video2000",
+      "label": "Video 2000",
+      "url": "https://mediafix.be/video-2000-digitaliseren/",
+      "abPrice": "22,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "dvcam",
+      "label": "DVCAM",
+      "url": "https://mediafix.be/dvcam-digitaliseren/",
+      "abPrice": "22,99",
+      "priceUnit": "per band",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "schmalfilme",
+      "label": "Smalfilms",
+      "url": "https://mediafix.be/smalfilms-digitaliseren/",
+      "abPrice": "6,99",
+      "priceUnit": "per film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "16mm",
+      "label": "16mm-film",
+      "url": "https://mediafix.be/16mm-film-digitaliseren/",
+      "abPrice": "29,99",
+      "priceUnit": "per film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "dias",
+      "label": "Dia's",
+      "url": "https://mediafix.be/dias-digitaliseren/",
+      "abPrice": "0,19",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "negative",
+      "label": "Negatieven",
+      "url": "https://mediafix.be/negatieven-digitaliseren/",
+      "abPrice": "0,25",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotos",
+      "label": "Foto's",
+      "url": "https://mediafix.be/fotos-digitaliseren/",
+      "abPrice": "0,25",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotoalben",
+      "label": "Fotoalbum",
+      "url": "https://mediafix.be/fotoalbum-digitaliseren/",
+      "abPrice": "0,79",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "mittelformate",
+      "label": "Middenformaat",
+      "url": "https://mediafix.be/middenformaat-digitaliseren/",
+      "abPrice": "1,11",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "grossformate",
+      "label": "Grootformaat",
+      "url": "https://mediafix.be/grootformaat-afbeeldingen-digitaliseren/",
+      "abPrice": "3,00",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "aps",
+      "label": "APS-films",
+      "url": "https://mediafix.be/aps-films-digitaliseren/",
+      "abPrice": "0,33",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "instamatic",
+      "label": "Instamatic",
+      "url": "https://mediafix.be/instamatic-digitaliseren/",
+      "abPrice": "0,59",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "minox",
+      "label": "Minox",
+      "url": "https://mediafix.be/minox-digitaliseren/",
+      "abPrice": "0,59",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "panorama",
+      "label": "Panorama",
+      "url": "https://mediafix.be/panoramaformaat-digitaliseren/",
+      "abPrice": "1,11",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "pocket",
+      "label": "Pocketformaat",
+      "url": "https://mediafix.be/pocketformaat-digitaliseren/",
+      "abPrice": "0,59",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "halbformate",
+      "label": "Halfformaat",
+      "url": "https://mediafix.be/halfformaat-afbeeldingen-digitaliseren/",
+      "abPrice": "0,44",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "sonderformate",
+      "label": "Speciale formaten",
+      "url": "https://mediafix.be/speciale-formaten-digitaliseren/",
+      "abPrice": "0,59",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "hasselblad",
+      "label": "Hasselblad",
+      "url": "https://mediafix.be/hasselblad-digitalisering/",
+      "abPrice": "4,00",
+      "priceUnit": "per stuk",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "musikkassetten",
+      "label": "Cassettebandjes",
+      "url": "https://mediafix.be/cassettebandjes-digitaliseren/",
+      "abPrice": "7,99",
+      "priceUnit": "per band",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "tonbaender",
+      "label": "Geluidsbanden",
+      "url": "https://mediafix.be/geluidsbanden-digitaliseren/",
+      "abPrice": "7,99",
+      "priceUnit": "per band",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "dat",
+      "label": "DAT-tape",
+      "url": "https://mediafix.be/dat-tape-digitaliseren/",
+      "abPrice": "7,99",
+      "priceUnit": "per band",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "visitenkarten",
+      "label": "Visitekaartjes",
+      "url": "https://mediafix.be/visitekaartjes-scannen/",
+      "abPrice": "1,04",
+      "priceUnit": "per pagina",
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "mikrofilme",
+      "label": "Microfilms",
+      "url": "https://mediafix.be/microfilms-digitaliseren/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "archive",
+      "label": "Archieven",
+      "url": "https://mediafix.be/archieven-digitaliseren/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "dokument",
+      "httpStatus": 200
+    }
+  ]
+}

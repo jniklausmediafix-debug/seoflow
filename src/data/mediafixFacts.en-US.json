@@ -1,0 +1,259 @@
+{
+  "locale": "en-US",
+  "origin": "https://mediafix.com",
+  "phone": "",
+  "currency": "EUR",
+  "generatedAt": "2026-12-15T22:10:09.804Z",
+  "source": "mediafix.com Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
+  "global": {
+    "outputFormats": "MP4 (standard); on request also DVD, USB stick or download",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": false,
+    "hinweis": "Headline 'from' price of each service page, in EUR. Only use verified values, never invent."
+  },
+  "mediaTypes": [
+    {
+      "key": "vhs",
+      "label": "VHS",
+      "url": "https://mediafix.com/convert-vhs-to-digital/",
+      "abPrice": "8.89",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "videokassetten",
+      "label": "Video cassettes",
+      "url": "https://mediafix.com/convert-video-cassettes/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video8",
+      "label": "Video 8",
+      "url": "https://mediafix.com/convert-video-8-to-digital/",
+      "abPrice": "8.89",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "hi8",
+      "label": "Hi8",
+      "url": "https://mediafix.com/convert-hi8-to-digital/",
+      "abPrice": "8.89",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "digital8",
+      "label": "Digital8",
+      "url": "https://mediafix.com/convert-digital8-to-digital/",
+      "abPrice": "8.89",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "minidv",
+      "label": "MiniDV",
+      "url": "https://mediafix.com/convert-minidv-to-digital/",
+      "abPrice": "8.89",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "vhs-c",
+      "label": "VHS-C",
+      "url": "https://mediafix.com/convert-vhs-c/",
+      "abPrice": "8.89",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "s-vhs",
+      "label": "S-VHS",
+      "url": "https://mediafix.com/convert-s-vhs/",
+      "abPrice": "8.89",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "betamax",
+      "label": "Betamax",
+      "url": "https://mediafix.com/convert-betamax/",
+      "abPrice": "22.24",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "u-matic",
+      "label": "U-matic",
+      "url": "https://mediafix.com/convert-u-matic/",
+      "abPrice": "22.24",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video2000",
+      "label": "Video 2000",
+      "url": "https://mediafix.com/convert-video-2000/",
+      "abPrice": "22.24",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "dvcam",
+      "label": "DVCAM",
+      "url": "https://mediafix.com/convert-dvcam/",
+      "abPrice": "22.24",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "dias",
+      "label": "Slides",
+      "url": "https://mediafix.com/convert-slides-to-digital/",
+      "abPrice": "0.14",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "negative",
+      "label": "Negatives",
+      "url": "https://mediafix.com/scan-negatives/",
+      "abPrice": "0.17",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotos",
+      "label": "Photos",
+      "url": "https://mediafix.com/digitize-photos/",
+      "abPrice": "0.19",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotoalben",
+      "label": "Photo albums",
+      "url": "https://mediafix.com/digitize-photo-albums/",
+      "abPrice": "0.45",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "mittelformate",
+      "label": "Medium formats",
+      "url": "https://mediafix.com/convert-medium-formats/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "grossformate",
+      "label": "Large formats",
+      "url": "https://mediafix.com/convert-large-formats/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "aps",
+      "label": "APS films",
+      "url": "https://mediafix.com/convert-aps-films/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "instamatic",
+      "label": "Instamatic",
+      "url": "https://mediafix.com/convert-instamatic-formats/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "minox",
+      "label": "Minox",
+      "url": "https://mediafix.com/convert-minox-formats/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "panorama",
+      "label": "Panorama",
+      "url": "https://mediafix.com/convert-panorama-formats/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "pocket",
+      "label": "Pocket formats",
+      "url": "https://mediafix.com/convert-pocket-formats/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "halbformate",
+      "label": "Half formats",
+      "url": "https://mediafix.com/convert-half-formats/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "sonderformate",
+      "label": "Special formats",
+      "url": "https://mediafix.com/convert-special-formats/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "musikkassetten",
+      "label": "Audio cassettes",
+      "url": "https://mediafix.com/convert-audio-cassettes-to-digital/",
+      "abPrice": "10.23",
+      "priceUnit": "per tape",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "tonbaender",
+      "label": "Recording tapes",
+      "url": "https://mediafix.com/convert-recording-tapes-to-digital/",
+      "abPrice": "10.23",
+      "priceUnit": "per tape",
+      "group": "audio",
+      "httpStatus": 200
+    }
+  ]
+}

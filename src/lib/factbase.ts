@@ -15,6 +15,14 @@ import sourcesIt from '@/data/mediafixSources.it-IT.json';
 import storedIt from '@/data/mediafixFacts.it-IT.json';
 import sourcesGb from '@/data/mediafixSources.en-GB.json';
 import storedGb from '@/data/mediafixFacts.en-GB.json';
+import sourcesUs from '@/data/mediafixSources.en-US.json';
+import storedUs from '@/data/mediafixFacts.en-US.json';
+import sourcesNl from '@/data/mediafixSources.nl-NL.json';
+import storedNl from '@/data/mediafixFacts.nl-NL.json';
+import sourcesNlBe from '@/data/mediafixSources.nl-BE.json';
+import storedNlBe from '@/data/mediafixFacts.nl-BE.json';
+import sourcesFrBe from '@/data/mediafixSources.fr-BE.json';
+import storedFrBe from '@/data/mediafixFacts.fr-BE.json';
 
 export interface MediaFact {
   key: string;
@@ -47,6 +55,8 @@ interface Sources {
   locale: string; origin: string; phone: string;
   pathPrefix?: string;
   currency?: string;
+  extractor?: string;
+  strictSingleFrom?: boolean;
   fromWords?: string[];
   proseTrap?: string[];
   units: Record<string, string | null>;
@@ -61,6 +71,10 @@ const SOURCES: Record<string, Sources> = {
   'fr-FR': sourcesFr as Sources,
   'it-IT': sourcesIt as Sources,
   'en-GB': sourcesGb as Sources,
+  'en-US': sourcesUs as Sources,
+  'nl-NL': sourcesNl as Sources,
+  'nl-BE': sourcesNlBe as Sources,
+  'fr-BE': sourcesFrBe as Sources,
 };
 const STORED: Record<string, Factbase> = {
   'de-DE': storedDe as Factbase,
@@ -70,6 +84,10 @@ const STORED: Record<string, Factbase> = {
   'fr-FR': storedFr as Factbase,
   'it-IT': storedIt as Factbase,
   'en-GB': storedGb as Factbase,
+  'en-US': storedUs as Factbase,
+  'nl-NL': storedNl as Factbase,
+  'nl-BE': storedNlBe as Factbase,
+  'fr-BE': storedFrBe as Factbase,
 };
 
 export function loadStoredFacts(locale = 'de-DE'): Factbase | null {
@@ -115,16 +133,19 @@ function extractPrice(text: string, src: Sources): string | null {
   return null;
 }
 
-// GBP: £-Beträge und Pence ("17p") → Pfund-Dezimal "0.17".
-function normGbp(tok: string): string {
+// Englische Mediafix-Site (UK £ / US €): Betrag inkl. Pence ("17p") → Major-Dezimal "0.17".
+function normEn(tok: string): string {
   tok = String(tok).trim();
   if (/p$/i.test(tok)) return (parseInt(tok, 10) / 100).toFixed(2);
-  return parseFloat(tok.replace(/[£\s]/g, '')).toFixed(2);
+  return parseFloat(tok.replace(/[£€$\s]/g, '').replace(',', '.')).toFixed(2);
 }
 
-// UK-Extraktor (mediafix.co.uk): JSON-LD nur bei Namens-Treffer (entry.ldMatch),
-// sonst Hero "from £X / Xp", sonst günstigste "£X per …"-Staffelstufe.
-function extractPriceUk(html: string, entry: SourceEntry): string | null {
+// Extraktor für die englischsprachigen Sites (mediafix.co.uk £, mediafix.com €):
+// JSON-LD nur bei Namens-Treffer (entry.ldMatch), sonst Hero "from <Symbol>X / Xp",
+// sonst günstigste "<Symbol>X per …"-Staffelstufe. strict = nur bei genau einem "from"-Wert
+// (US-Seiten teilen Cross-Sell-Blöcke; mehrere Werte = mehrdeutig → verwerfen).
+function extractPriceEn(html: string, entry: SourceEntry, currency: string, strict: boolean): string | null {
+  const sym = currency === 'GBP' ? '£' : '€';
   if (entry.ldMatch) {
     for (const b of Array.from(html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi))) {
       const block = b[1];
@@ -133,10 +154,20 @@ function extractPriceUk(html: string, entry: SourceEntry): string | null {
       if (price && name.toLowerCase().includes(entry.ldMatch.toLowerCase())) return parseFloat(price).toFixed(2);
     }
   }
-  const text = html.replace(/<[^>]+>/g, ' ').replace(/&pound;/g, '£').replace(/&#163;/g, '£').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
-  const hero = text.match(/from\s*(£\s*[0-9][0-9.,]*|[0-9]{1,3}\s*p)\b/i);
-  if (hero) return normGbp(hero[1]);
-  const pers = Array.from(text.matchAll(/£\s*([0-9]{1,3}\.[0-9]{2})\s*(?:per|each|\/)/gi)).map((m) => parseFloat(m[1]));
+  const text = html.replace(/<[^>]+>/g, ' ').replace(/&pound;/g, '£').replace(/&#163;/g, '£').replace(/&euro;/g, '€').replace(/&#8364;/g, '€').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const heroRe = currency === 'GBP'
+    ? /from\s*(£\s*[0-9][0-9.,]*|[0-9]{1,3}\s*p)\b/gi
+    : /from\s*(€\s*[0-9][0-9.,]*)/gi;
+  const heroes = Array.from(text.matchAll(heroRe)).map((m) => normEn(m[1]));
+  if (strict) {
+    const distinct = Array.from(new Set(heroes));
+    if (distinct.length === 1) return distinct[0];
+    if (distinct.length > 1) return null;
+  } else if (heroes.length) {
+    return heroes[0];
+  }
+  const perRe = new RegExp(`${esc(sym)}\\s*([0-9]{1,3}[.,][0-9]{2})\\s*(?:per|each|/)`, 'gi');
+  const pers = Array.from(text.matchAll(perRe)).map((m) => parseFloat(m[1].replace(',', '.')));
   if (pers.length) return Math.min(...pers).toFixed(2);
   return null;
 }
@@ -170,7 +201,9 @@ export async function crawlLiveFacts(locale = 'de-DE'): Promise<MediaFact[]> {
       // Datenrettung ist immer individuell (Staffel simple/komplex × Kapazität) – nie ein ab-Preis.
       let abPrice: string | null = null;
       if (m.group !== 'datenrettung' && html) {
-        abPrice = src.currency === 'GBP' ? extractPriceUk(html, m) : extractPrice(stripHtml(html), src);
+        abPrice = src.extractor === 'en'
+          ? extractPriceEn(html, m, src.currency || 'EUR', !!src.strictSingleFrom)
+          : extractPrice(stripHtml(html), src);
       }
       results[idx] = {
         key: m.key, label: m.label, url,
@@ -234,32 +267,32 @@ function norm(s: string): string {
 // Alias-Tokens je Medientyp (DE/FR/IT/EN), um ein Seed-Keyword zuzuordnen. Nach norm() (akzentfrei).
 const MATCH_TOKENS: Record<string, string[]> = {
   vhs: ['vhs'],
-  videokassetten: ['videokassette', 'videokassetten', 'video kassette', 'videocassette', 'cassette video', 'cassettes video', 'video cassette', 'vcr'],
+  videokassetten: ['videokassette', 'videokassetten', 'video kassette', 'videocassette', 'cassette video', 'cassettes video', 'video cassette', 'vcr', 'videoband', 'videobanden'],
   video8: ['video 8', 'video8'], hi8: ['hi8', 'hi 8'], digital8: ['digital8', 'digital 8'],
   minidv: ['minidv', 'mini dv'], 'vhs-c': ['vhs c', 'vhsc'], 's-vhs': ['s vhs', 'svhs'],
   betamax: ['betamax', 'betacam'], 'u-matic': ['u matic', 'umatic'], video2000: ['video 2000'],
   dvcam: ['dvcam'], super8: ['super 8', 'super8'], normal8: ['normal 8', 'normal8'],
   '16mm': ['16 mm', '16mm'],
-  schmalfilme: ['schmalfilm', 'schmalfilme', 'cine film', 'pellicule', 'pellicules'],
+  schmalfilme: ['schmalfilm', 'schmalfilme', 'cine film', 'pellicule', 'pellicules', 'smalfilm', 'smalfilms'],
   dias: ['dia', 'dias', 'diapositiv', 'diapositive', 'diapositives', 'slide', 'slides'],
-  negative: ['negativ', 'negative', 'negatives', 'negatif', 'negatifs', 'negativi'],
+  negative: ['negativ', 'negative', 'negatives', 'negatif', 'negatifs', 'negativi', 'negatief', 'negatieven'],
   fotos: ['foto', 'fotos', 'bilder', 'papierbilder', 'photo', 'photos', 'fotografie'],
   fotoalben: ['fotoalbum', 'fotoalben', 'album', 'albums photos', 'album photo', 'photo album', 'photo albums', 'album fotografici'],
-  mittelformate: ['mittelformat', 'moyen format', 'medium format', 'medium formats', 'medio formato'],
-  grossformate: ['grossformat', 'grossformate', 'grand format', 'large format', 'large formats', 'grande formato'],
+  mittelformate: ['mittelformat', 'middenformaat', 'moyen format', 'medium format', 'medium formats', 'medio formato'],
+  grossformate: ['grossformat', 'grossformate', 'grootformaat', 'grand format', 'large format', 'large formats', 'grande formato'],
   aps: ['aps film', 'aps'], instamatic: ['instamatic'],
-  minox: ['minox'], panorama: ['panorama', 'panoramique'], pocket: ['pocketformat', 'pocket'],
-  halbformate: ['halbformat', 'demi format', 'half format'],
-  sonderformate: ['sonderformat', 'format special', 'formats speciaux', 'special format', 'formati speciali'],
+  minox: ['minox'], panorama: ['panorama', 'panoramique', 'panoramaformaat'], pocket: ['pocketformat', 'pocket', 'pocketformaat'],
+  halbformate: ['halbformat', 'halfformaat', 'demi format', 'half format'],
+  sonderformate: ['sonderformat', 'speciale formaten', 'format special', 'formats speciaux', 'special format', 'formati speciali'],
   hasselblad: ['hasselblad'],
-  musikkassetten: ['musikkassette', 'musikkassetten', 'audiokassette', 'tonkassette', 'cassette audio', 'cassettes audio', 'audio cassette', 'musicassette', 'musicassetta'],
-  tonbaender: ['tonband', 'tonbander', 'bande magnetique', 'bandes magnetiques', 'reel to reel', 'nastro'],
+  musikkassetten: ['musikkassette', 'musikkassetten', 'audiokassette', 'tonkassette', 'cassettebandje', 'cassettebandjes', 'cassette audio', 'cassettes audio', 'audio cassette', 'musicassette', 'musicassetta'],
+  tonbaender: ['tonband', 'tonbander', 'geluidsband', 'geluidsbanden', 'bande magnetique', 'bandes magnetiques', 'recording tape', 'reel to reel', 'nastro'],
   dat: ['dat kassette', 'dat tape'],
   'cd-dvd': ['cd', 'dvd'],
   dokumente: ['dokument', 'dokumente', 'akten', 'document'],
-  visitenkarten: ['visitenkarte', 'visitenkarten', 'carte de visite', 'cartes de visite', 'business card', 'business cards', 'biglietti da visita'],
-  mikrofilme: ['mikrofilm', 'mikrofiche', 'microforme', 'microforme', 'microfilm', 'microfiche'],
-  archive: ['archiv', 'archive', 'archives', 'archivio', 'archivi'],
+  visitenkarten: ['visitenkarte', 'visitenkarten', 'visitekaartje', 'visitekaartjes', 'carte de visite', 'cartes de visite', 'business card', 'business cards', 'biglietti da visita'],
+  mikrofilme: ['mikrofilm', 'mikrofiche', 'microforme', 'microfilm', 'microfilms', 'microfiche'],
+  archive: ['archiv', 'archive', 'archives', 'archieven', 'archivio', 'archivi'],
   'datenrettung-festplatte': ['datenrettung festplatte', 'festplatte datenrettung', 'festplatte', 'disque dur', 'hard drive', 'hard disk', 'recupero hard disk'],
   'datenrettung-usb': ['datenrettung usb', 'usb stick datenrettung', 'usb stick', 'cle usb', 'chiavetta usb', 'chiavetta'],
   'datenrettung-sd': ['datenrettung sd', 'sd karte datenrettung', 'sd karte', 'carte sd', 'sd card', 'scheda sd'],
