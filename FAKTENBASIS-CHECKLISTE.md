@@ -62,6 +62,29 @@ Der Generator nennt **nur** diese Werte; fehlt ein verifizierter Preis, bleibt d
   `node scripts/buildFactBase.mjs de-DE de-AT de-CH fr-CH fr-FR it-IT en-GB en-US nl-NL nl-BE fr-BE`
   (einzelne Märkte: Locale-Kürzel als Argumente), dann committen + deployen.
 
+## Limitierung: Crawl der Wettbewerber / SERPs
+
+Betrifft die SERP-/Wettbewerber-Analyse (nicht die Faktenbasis — die Preise kommen aus den
+verifizierten Hubseiten, nicht aus dem SERP-Scrape).
+
+1. **DataForSEO „goto"-Degradation (Haupt-Limitierung):** Google liefert zeitweise statt der
+   echten Ziel-URL einen verschlüsselten Redirect (`google.com/goto?url=…`) mit `domain="google.com"`.
+   Das Tool rekonstruiert dann den Host aus dem `breadcrumb` (gelegentlich aus dem `title`).
+   → Bei betroffenen Treffern kennen wir nur die **Domain/den Host, nicht die exakte URL**; ein
+   tiefer Scrape der konkreten Wettbewerber-Seite ist dann nicht möglich (nur Domain + Titel/Snippet).
+   Der Anteil betroffener Treffer schwankt pro Abruf. Code: `src/app/api/serps/route.ts`.
+2. **Keyword-Intent bestimmt das SERP:** „vhs digitalisieren" (DIY) liefert andere Treffer als
+   „vhs digitalisieren lassen" (Dienstleister). Keine Auto-Erkennung, sondern ein **Intent-Hinweis**
+   (Step 1), der `… lassen` vorschlägt. Ohne Zusatz erscheinen ggf. Shops/Ratgeber statt Dienstleister.
+3. **Content-Filter (bewusste Reduktion):** Shops, Marktplätze, Preisvergleiche, Video/Social
+   (amazon, ebay, pearl, idealo, youtube …) werden aus der Wettbewerber-Analyse gefiltert
+   (`src/lib/serpFilter.ts`). Die Liste ist dadurch kürzer als das rohe SERP — nur inhaltliche
+   Ratgeber/Dienstleister bleiben.
+
+**Netto:** Wettbewerber-Signal robust auf **Domain-Ebene** (wer rankt), nicht garantiert auf
+**URL-/Seiten-Ebene** (was genau auf der Seite steht), solange Google degradiert. Für die
+Textqualität unkritisch, da Preise aus der verifizierten Faktenbasis stammen.
+
 ## Nicht umgesetzt
 
 - **it-CH** (Schweiz Italienisch) — gleiche Domain wie it-IT, kein eigener CHF-Auftritt gefunden.
