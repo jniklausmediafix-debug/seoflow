@@ -12,7 +12,7 @@ Der Generator nennt **nur** diese Werte; fehlt ein verifizierter Preis, bleibt d
 | 🇦🇹 Österreich | mediafix.at | € | 41 | 35 | ✅ upToDate | **live** |
 | 🇨🇭 Schweiz (DE) | mediafix.ch/de | CHF | 38 | 35 | ✅ upToDate | **live** |
 | 🇨🇭 Schweiz (FR) | mediafix.ch/fr | CHF | 34 | 29 | ✅ upToDate | **live** |
-| 🇫🇷 Frankreich | mediafix.fr | € | 10 | 7 | ⚠️ promo-abhängig | **live, mit Vorbehalt** |
+| 🇫🇷 Frankreich | mediafix.fr | € | 10 | 7 | ⚠️ promo-abhängig (behalten) | **live** |
 | 🇮🇹 Italien | mediafixdigitale.it | € | 17 | 14 | ✅ upToDate | **live** |
 | 🇬🇧 UK | mediafix.co.uk | £/p | 37 | 33 | ✅ upToDate | **live** |
 
@@ -34,8 +34,8 @@ NL/BE/US nicht umgesetzt (NL-Sitemap 500, BE gemischt, US offen).
 
 - ⚠️ **fr-FR ist promo-abhängig:** mediafix.fr zeigt eine aktive Rabatt-/Mengenstaffel,
   der „à partir de"-Wert schwankt zwischen Abrufen (z. B. Videokassetten 16,09 → 14,94 €).
-  Der Drift-Check flaggt das bewusst. **Entscheidung nötig:** fr-FR-Preise mit regelmäßiger
-  Nach-Validierung behalten, oder fr-FR (wie Datenrettung) als „individuell" führen?
+  Der Drift-Check flaggt das bewusst. **Entscheidung (Julian, 15.12.2026): Promopreise behalten**,
+  vor Nutzung per „Faktenbasis prüfen" nach-validieren und bei Drift neu crawlen.
 - ℹ️ **UK CD/DVD = £5.99** steht sauber als „from £5.99" auf der Seite (zufällig = Video-Preis).
   Von Julian als „passt so" bestätigt.
 - ℹ️ **UK 16mm bewusst ausgelassen** — Seite zeigt £5.00 *und* £22.99 in verschiedenen
