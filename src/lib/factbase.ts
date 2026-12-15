@@ -13,6 +13,8 @@ import sourcesFr from '@/data/mediafixSources.fr-FR.json';
 import storedFr from '@/data/mediafixFacts.fr-FR.json';
 import sourcesIt from '@/data/mediafixSources.it-IT.json';
 import storedIt from '@/data/mediafixFacts.it-IT.json';
+import sourcesGb from '@/data/mediafixSources.en-GB.json';
+import storedGb from '@/data/mediafixFacts.en-GB.json';
 
 export interface MediaFact {
   key: string;
@@ -40,7 +42,7 @@ export interface Factbase {
   mediaTypes: MediaFact[];
 }
 
-interface SourceEntry { key: string; label: string; slug: string; group: string }
+interface SourceEntry { key: string; label: string; slug: string; group: string; ldMatch?: string }
 interface Sources {
   locale: string; origin: string; phone: string;
   pathPrefix?: string;
@@ -58,6 +60,7 @@ const SOURCES: Record<string, Sources> = {
   'fr-CH': sourcesChFr as Sources,
   'fr-FR': sourcesFr as Sources,
   'it-IT': sourcesIt as Sources,
+  'en-GB': sourcesGb as Sources,
 };
 const STORED: Record<string, Factbase> = {
   'de-DE': storedDe as Factbase,
@@ -66,6 +69,7 @@ const STORED: Record<string, Factbase> = {
   'fr-CH': storedChFr as Factbase,
   'fr-FR': storedFr as Factbase,
   'it-IT': storedIt as Factbase,
+  'en-GB': storedGb as Factbase,
 };
 
 export function loadStoredFacts(locale = 'de-DE'): Factbase | null {
@@ -86,7 +90,7 @@ function stripHtml(h: string): string {
 const CURRENCY: Record<string, { symRe: string; num: string; display: (v: string) => string }> = {
   EUR: { symRe: '€', num: '[0-9]{1,4}(?:\\.[0-9]{3})*,[0-9]{2}', display: (v) => `${v} €` },
   CHF: { symRe: "CHF|Fr\\.?", num: "[0-9]{1,4}(?:['’][0-9]{3})*\\.[0-9]{2}", display: (v) => `CHF ${v}` },
-  GBP: { symRe: '£', num: '[0-9]{1,4}(?:,[0-9]{3})*\\.[0-9]{2}', display: (v) => `£${v}` },
+  GBP: { symRe: '£', num: '[0-9]{1,4}(?:,[0-9]{3})*\\.[0-9]{2}', display: (v) => (parseFloat(v) < 1 ? `${Math.round(parseFloat(v) * 100)}p` : `£${v}`) },
 };
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -111,16 +115,42 @@ function extractPrice(text: string, src: Sources): string | null {
   return null;
 }
 
-async function fetchText(url: string): Promise<{ status: number; text: string }> {
+// GBP: £-Beträge und Pence ("17p") → Pfund-Dezimal "0.17".
+function normGbp(tok: string): string {
+  tok = String(tok).trim();
+  if (/p$/i.test(tok)) return (parseInt(tok, 10) / 100).toFixed(2);
+  return parseFloat(tok.replace(/[£\s]/g, '')).toFixed(2);
+}
+
+// UK-Extraktor (mediafix.co.uk): JSON-LD nur bei Namens-Treffer (entry.ldMatch),
+// sonst Hero "from £X / Xp", sonst günstigste "£X per …"-Staffelstufe.
+function extractPriceUk(html: string, entry: SourceEntry): string | null {
+  if (entry.ldMatch) {
+    for (const b of Array.from(html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi))) {
+      const block = b[1];
+      const name = (block.match(/"name"\s*:\s*"([^"]{0,60})"/) || [])[1] || '';
+      const price = (block.match(/"price"\s*:\s*"?([0-9][0-9.]*)"?/) || [])[1];
+      if (price && name.toLowerCase().includes(entry.ldMatch.toLowerCase())) return parseFloat(price).toFixed(2);
+    }
+  }
+  const text = html.replace(/<[^>]+>/g, ' ').replace(/&pound;/g, '£').replace(/&#163;/g, '£').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const hero = text.match(/from\s*(£\s*[0-9][0-9.,]*|[0-9]{1,3}\s*p)\b/i);
+  if (hero) return normGbp(hero[1]);
+  const pers = Array.from(text.matchAll(/£\s*([0-9]{1,3}\.[0-9]{2})\s*(?:per|each|\/)/gi)).map((m) => parseFloat(m[1]));
+  if (pers.length) return Math.min(...pers).toFixed(2);
+  return null;
+}
+
+async function fetchRaw(url: string): Promise<{ status: number; html: string }> {
   try {
     const r = await fetch(url, {
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; mediafix-factbase)' },
       signal: AbortSignal.timeout(12000),
       cache: 'no-store',
     });
-    return { status: r.status, text: r.ok ? stripHtml(await r.text()) : '' };
+    return { status: r.status, html: r.ok ? await r.text() : '' };
   } catch {
-    return { status: -1, text: '' };
+    return { status: -1, html: '' };
   }
 }
 
@@ -136,9 +166,12 @@ export async function crawlLiveFacts(locale = 'de-DE'): Promise<MediaFact[]> {
       const idx = i++;
       const m = src.mediaTypes[idx];
       const url = `${src.origin}${src.pathPrefix ?? ''}/${m.slug}/`;
-      const { status, text } = await fetchText(url);
+      const { status, html } = await fetchRaw(url);
       // Datenrettung ist immer individuell (Staffel simple/komplex × Kapazität) – nie ein ab-Preis.
-      const abPrice = m.group === 'datenrettung' ? null : (text ? extractPrice(text, src) : null);
+      let abPrice: string | null = null;
+      if (m.group !== 'datenrettung' && html) {
+        abPrice = src.currency === 'GBP' ? extractPriceUk(html, m) : extractPrice(stripHtml(html), src);
+      }
       results[idx] = {
         key: m.key, label: m.label, url,
         abPrice, priceUnit: abPrice ? src.units[m.group] ?? null : null,

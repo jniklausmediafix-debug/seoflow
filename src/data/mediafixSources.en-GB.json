@@ -18,8 +18,8 @@
   "global": {
     "outputFormats": "MP4 (standard); on request also DVD, USB stick or download",
     "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
-    "bestpreisgarantie": false,
-    "hinweis": "Headline 'from' price of each service page, in GBP. Only use verified values, never invent."
+    "bestpreisgarantie": true,
+    "hinweis": "Headline 'from' price of each service page, in GBP (sub-£1 shown in pence). Only use verified values, never invent. Data recovery and some formats are individual quotes."
   },
   "mediaTypes": [
     { "key": "vhs", "label": "VHS", "slug": "convert-vhs-to-digital", "group": "video" },
@@ -35,11 +35,10 @@
     { "key": "video2000", "label": "Video 2000", "slug": "convert-video-2000", "group": "video" },
     { "key": "dvcam", "label": "DVCAM", "slug": "convert-dvcam-to-digital", "group": "video" },
     { "key": "super8", "label": "Super 8", "slug": "convert-super-8-film-to-digital", "group": "film" },
-    { "key": "16mm", "label": "16mm film", "slug": "convert-16mm-film-to-digital", "group": "film" },
     { "key": "schmalfilme", "label": "Cine film", "slug": "convert-cine-film-to-digital", "group": "film" },
-    { "key": "dias", "label": "Slides", "slug": "convert-slides-to-digital", "group": "bild" },
-    { "key": "negative", "label": "Negatives", "slug": "convert-negatives-to-digital", "group": "bild" },
-    { "key": "fotos", "label": "Photos", "slug": "scan-photos-to-digital", "group": "bild" },
+    { "key": "dias", "label": "Slides", "slug": "convert-slides-to-digital", "group": "bild", "ldMatch": "Convert slides" },
+    { "key": "negative", "label": "Negatives", "slug": "convert-negatives-to-digital", "group": "bild", "ldMatch": "Scan negatives" },
+    { "key": "fotos", "label": "Photos", "slug": "scan-photos-to-digital", "group": "bild", "ldMatch": "Digitise photos" },
     { "key": "fotoalben", "label": "Photo albums", "slug": "scan-photo-albums-to-digital", "group": "bild" },
     { "key": "mittelformate", "label": "Medium formats", "slug": "convert-medium-formats", "group": "bild" },
     { "key": "grossformate", "label": "Large formats", "slug": "convert-large-formats", "group": "bild" },

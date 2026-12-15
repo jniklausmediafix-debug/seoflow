@@ -1,0 +1,349 @@
+{
+  "locale": "en-GB",
+  "origin": "https://mediafix.co.uk",
+  "phone": "",
+  "currency": "GBP",
+  "generatedAt": "2026-12-15T14:42:22.596Z",
+  "source": "mediafix.co.uk Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
+  "global": {
+    "outputFormats": "MP4 (standard); on request also DVD, USB stick or download",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": true,
+    "hinweis": "Headline 'from' price of each service page, in GBP (sub-£1 shown in pence). Only use verified values, never invent. Data recovery and some formats are individual quotes."
+  },
+  "mediaTypes": [
+    {
+      "key": "vhs",
+      "label": "VHS",
+      "url": "https://mediafix.co.uk/convert-vhs-to-digital/",
+      "abPrice": "5.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "videokassetten",
+      "label": "Video cassettes",
+      "url": "https://mediafix.co.uk/convert-vcr-to-digital/",
+      "abPrice": "5.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video8",
+      "label": "Video 8",
+      "url": "https://mediafix.co.uk/convert-video-8-to-digital/",
+      "abPrice": "5.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "hi8",
+      "label": "Hi8",
+      "url": "https://mediafix.co.uk/convert-hi8-to-digital/",
+      "abPrice": "5.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "digital8",
+      "label": "Digital8",
+      "url": "https://mediafix.co.uk/convert-digital8-to-digital/",
+      "abPrice": "5.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "minidv",
+      "label": "MiniDV",
+      "url": "https://mediafix.co.uk/convert-minidv-to-digital/",
+      "abPrice": "5.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "vhs-c",
+      "label": "VHS-C",
+      "url": "https://mediafix.co.uk/convert-vhs-c/",
+      "abPrice": "5.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "s-vhs",
+      "label": "S-VHS",
+      "url": "https://mediafix.co.uk/convert-s-vhs/",
+      "abPrice": "8.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "betamax",
+      "label": "Betamax",
+      "url": "https://mediafix.co.uk/convert-betamax/",
+      "abPrice": "22.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "u-matic",
+      "label": "U-matic",
+      "url": "https://mediafix.co.uk/convert-u-matic/",
+      "abPrice": "22.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video2000",
+      "label": "Video 2000",
+      "url": "https://mediafix.co.uk/convert-video-2000/",
+      "abPrice": "22.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "dvcam",
+      "label": "DVCAM",
+      "url": "https://mediafix.co.uk/convert-dvcam-to-digital/",
+      "abPrice": "22.99",
+      "priceUnit": "per tape",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "super8",
+      "label": "Super 8",
+      "url": "https://mediafix.co.uk/convert-super-8-film-to-digital/",
+      "abPrice": "9.99",
+      "priceUnit": "per film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "schmalfilme",
+      "label": "Cine film",
+      "url": "https://mediafix.co.uk/convert-cine-film-to-digital/",
+      "abPrice": "9.99",
+      "priceUnit": "per film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "dias",
+      "label": "Slides",
+      "url": "https://mediafix.co.uk/convert-slides-to-digital/",
+      "abPrice": "0.17",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "negative",
+      "label": "Negatives",
+      "url": "https://mediafix.co.uk/convert-negatives-to-digital/",
+      "abPrice": "0.17",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotos",
+      "label": "Photos",
+      "url": "https://mediafix.co.uk/scan-photos-to-digital/",
+      "abPrice": "0.24",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotoalben",
+      "label": "Photo albums",
+      "url": "https://mediafix.co.uk/scan-photo-albums-to-digital/",
+      "abPrice": "0.35",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "mittelformate",
+      "label": "Medium formats",
+      "url": "https://mediafix.co.uk/convert-medium-formats/",
+      "abPrice": "0.84",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "grossformate",
+      "label": "Large formats",
+      "url": "https://mediafix.co.uk/convert-large-formats/",
+      "abPrice": "2.49",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "aps",
+      "label": "APS films",
+      "url": "https://mediafix.co.uk/convert-aps-films/",
+      "abPrice": "0.25",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "instamatic",
+      "label": "Instamatic",
+      "url": "https://mediafix.co.uk/convert-instamatic-formats/",
+      "abPrice": "0.45",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "minox",
+      "label": "Minox",
+      "url": "https://mediafix.co.uk/convert-minox-formats/",
+      "abPrice": "0.45",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "panorama",
+      "label": "Panorama",
+      "url": "https://mediafix.co.uk/convert-panorama-formats/",
+      "abPrice": "0.84",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "pocket",
+      "label": "Pocket formats",
+      "url": "https://mediafix.co.uk/convert-pocket-formats/",
+      "abPrice": "0.45",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "halbformate",
+      "label": "Half formats",
+      "url": "https://mediafix.co.uk/convert-half-formats/",
+      "abPrice": "0.33",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "sonderformate",
+      "label": "Special formats",
+      "url": "https://mediafix.co.uk/convert-special-formats/",
+      "abPrice": "0.25",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "hasselblad",
+      "label": "Hasselblad",
+      "url": "https://mediafix.co.uk/hasselblad-digitisation/",
+      "abPrice": "2.98",
+      "priceUnit": "per item",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "musikkassetten",
+      "label": "Audio cassettes",
+      "url": "https://mediafix.co.uk/convert-cassettes-to-digital/",
+      "abPrice": "5.99",
+      "priceUnit": "per tape",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "tonbaender",
+      "label": "Reel-to-reel tapes",
+      "url": "https://mediafix.co.uk/convert-reel-to-reel-to-digital/",
+      "abPrice": "5.99",
+      "priceUnit": "per tape",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "dat",
+      "label": "DAT tapes",
+      "url": "https://mediafix.co.uk/convert-dat-tape-to-digital/",
+      "abPrice": "5.99",
+      "priceUnit": "per tape",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "cd-dvd",
+      "label": "CD/DVD",
+      "url": "https://mediafix.co.uk/convert-cd-to-digital/",
+      "abPrice": "5.99",
+      "priceUnit": "per disc",
+      "group": "daten",
+      "httpStatus": 200
+    },
+    {
+      "key": "mikrofilme",
+      "label": "Microfilm/microfiche",
+      "url": "https://mediafix.co.uk/microfilm-microfiche-scanning/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "visitenkarten",
+      "label": "Business cards",
+      "url": "https://mediafix.co.uk/scan-business-cards/",
+      "abPrice": "0.79",
+      "priceUnit": "per page",
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-festplatte",
+      "label": "Hard drive recovery",
+      "url": "https://mediafix.co.uk/hard-drive-recovery/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-usb",
+      "label": "USB stick recovery",
+      "url": "https://mediafix.co.uk/usb-stick-recovery/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-sd",
+      "label": "SD card recovery",
+      "url": "https://mediafix.co.uk/sd-card-recovery/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    }
+  ]
+}

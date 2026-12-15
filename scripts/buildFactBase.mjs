@@ -52,6 +52,34 @@ function extractPrice(text, { currency, fromWords, proseTrap }) {
   return null;
 }
 
+// GBP: £-Beträge und Pence ("17p") → Pfund-Dezimal "0.17".
+function normGbp(tok) {
+  tok = String(tok).trim();
+  if (/p$/i.test(tok)) return (parseInt(tok, 10) / 100).toFixed(2);
+  return parseFloat(tok.replace(/[£\s]/g, '')).toFixed(2);
+}
+
+// UK-Extraktor: eigene Seitenlogik (mediafix.co.uk). Reihenfolge:
+// 1) JSON-LD NUR wenn der Produktname zur Seite passt (entry.ldMatch) – fängt Banner-Fehler (Fotos).
+// 2) Hero "from £X / Xp" – der seiteneigene Einstiegspreis.
+// 3) Staffeltabelle "£X per …" – günstigste Stufe (seltene Videoformate).
+function extractPriceUk(html, entry) {
+  if (entry.ldMatch) {
+    for (const b of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+      const block = b[1];
+      const name = (block.match(/"name"\s*:\s*"([^"]{0,60})"/) || [])[1] || '';
+      const price = (block.match(/"price"\s*:\s*"?([0-9][0-9.]*)"?/) || [])[1];
+      if (price && name.toLowerCase().includes(entry.ldMatch.toLowerCase())) return parseFloat(price).toFixed(2);
+    }
+  }
+  const text = html.replace(/<[^>]+>/g, ' ').replace(/&pound;/g, '£').replace(/&#163;/g, '£').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const hero = text.match(/from\s*(£\s*[0-9][0-9.,]*|[0-9]{1,3}\s*p)\b/i);
+  if (hero) return normGbp(hero[1]);
+  const pers = [...text.matchAll(/£\s*([0-9]{1,3}\.[0-9]{2})\s*(?:per|each|\/)/gi)].map((m) => parseFloat(m[1]));
+  if (pers.length) return Math.min(...pers).toFixed(2);
+  return null;
+}
+
 async function fetchPage(url) {
   const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; mediafix-factbase)' } });
   return { status: r.status, html: r.ok ? await r.text() : '' };
@@ -79,7 +107,7 @@ async function build(cfg) {
     try {
       const { status: st, html } = await fetchPage(url);
       status = st;
-      if (html) abPrice = extractPrice(strip(html), cfg);
+      if (html) abPrice = cfg.currency === 'GBP' ? extractPriceUk(html, m) : extractPrice(strip(html), cfg);
     } catch (e) { status = -1; }
     // Datenrettung ist immer individuell (Staffel simple/komplex × Kapazität) – nie ein ab-Preis.
     if (m.group === 'datenrettung') abPrice = null;
