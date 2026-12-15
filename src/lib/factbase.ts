@@ -226,31 +226,43 @@ export async function checkDrift(locale = 'de-DE'): Promise<DriftReport> {
 
 // ── Keyword → Medientyp-Fakt (für die spätere Prompt-Verdrahtung) ──────────────
 function norm(s: string): string {
-  return s.toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u')
+  return s.toLowerCase().replace(/ß/g, 'ss')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '') // Akzente strippen: é→e, à→a, ì→i …
     .replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-// Alias-Tokens je Medientyp, um ein Seed-Keyword zuzuordnen.
+// Alias-Tokens je Medientyp (DE/FR/IT/EN), um ein Seed-Keyword zuzuordnen. Nach norm() (akzentfrei).
 const MATCH_TOKENS: Record<string, string[]> = {
-  vhs: ['vhs'], videokassetten: ['videokassette', 'videokassetten', 'video kassette'],
+  vhs: ['vhs'],
+  videokassetten: ['videokassette', 'videokassetten', 'video kassette', 'videocassette', 'cassette video', 'cassettes video', 'video cassette', 'vcr'],
   video8: ['video 8', 'video8'], hi8: ['hi8', 'hi 8'], digital8: ['digital8', 'digital 8'],
   minidv: ['minidv', 'mini dv'], 'vhs-c': ['vhs c', 'vhsc'], 's-vhs': ['s vhs', 'svhs'],
   betamax: ['betamax', 'betacam'], 'u-matic': ['u matic', 'umatic'], video2000: ['video 2000'],
   dvcam: ['dvcam'], super8: ['super 8', 'super8'], normal8: ['normal 8', 'normal8'],
-  '16mm': ['16 mm', '16mm'], schmalfilme: ['schmalfilm', 'schmalfilme'],
-  dias: ['dia', 'dias'], negative: ['negativ', 'negative'], fotos: ['foto', 'fotos', 'bilder', 'papierbilder'],
-  fotoalben: ['fotoalbum', 'fotoalben', 'album'], mittelformate: ['mittelformat'],
-  grossformate: ['grossformat', 'großformat'], aps: ['aps film', 'aps'], instamatic: ['instamatic'],
-  minox: ['minox'], panorama: ['panorama'], pocket: ['pocketformat', 'pocket'],
-  halbformate: ['halbformat'], sonderformate: ['sonderformat'], hasselblad: ['hasselblad'],
-  musikkassetten: ['musikkassette', 'musikkassetten', 'audiokassette', 'tonkassette'],
-  tonbaender: ['tonband', 'tonbander'], dat: ['dat kassette', 'dat'],
-  'cd-dvd': ['cd', 'dvd'], dokumente: ['dokument', 'dokumente', 'akten'],
-  visitenkarten: ['visitenkarte', 'visitenkarten'], mikrofilme: ['mikrofilm', 'mikrofiche'],
-  archive: ['archiv', 'archive'],
-  'datenrettung-festplatte': ['datenrettung festplatte', 'festplatte datenrettung', 'festplatte'],
-  'datenrettung-usb': ['datenrettung usb', 'usb stick datenrettung', 'usb stick'],
-  'datenrettung-sd': ['datenrettung sd', 'sd karte datenrettung', 'sd karte'],
+  '16mm': ['16 mm', '16mm'],
+  schmalfilme: ['schmalfilm', 'schmalfilme', 'cine film', 'pellicule', 'pellicules'],
+  dias: ['dia', 'dias', 'diapositiv', 'diapositive', 'diapositives', 'slide', 'slides'],
+  negative: ['negativ', 'negative', 'negatives', 'negatif', 'negatifs', 'negativi'],
+  fotos: ['foto', 'fotos', 'bilder', 'papierbilder', 'photo', 'photos', 'fotografie'],
+  fotoalben: ['fotoalbum', 'fotoalben', 'album', 'albums photos', 'album photo', 'photo album', 'photo albums', 'album fotografici'],
+  mittelformate: ['mittelformat', 'moyen format', 'medium format', 'medium formats', 'medio formato'],
+  grossformate: ['grossformat', 'grossformate', 'grand format', 'large format', 'large formats', 'grande formato'],
+  aps: ['aps film', 'aps'], instamatic: ['instamatic'],
+  minox: ['minox'], panorama: ['panorama', 'panoramique'], pocket: ['pocketformat', 'pocket'],
+  halbformate: ['halbformat', 'demi format', 'half format'],
+  sonderformate: ['sonderformat', 'format special', 'formats speciaux', 'special format', 'formati speciali'],
+  hasselblad: ['hasselblad'],
+  musikkassetten: ['musikkassette', 'musikkassetten', 'audiokassette', 'tonkassette', 'cassette audio', 'cassettes audio', 'audio cassette', 'musicassette', 'musicassetta'],
+  tonbaender: ['tonband', 'tonbander', 'bande magnetique', 'bandes magnetiques', 'reel to reel', 'nastro'],
+  dat: ['dat kassette', 'dat tape'],
+  'cd-dvd': ['cd', 'dvd'],
+  dokumente: ['dokument', 'dokumente', 'akten', 'document'],
+  visitenkarten: ['visitenkarte', 'visitenkarten', 'carte de visite', 'cartes de visite', 'business card', 'business cards', 'biglietti da visita'],
+  mikrofilme: ['mikrofilm', 'mikrofiche', 'microforme', 'microforme', 'microfilm', 'microfiche'],
+  archive: ['archiv', 'archive', 'archives', 'archivio', 'archivi'],
+  'datenrettung-festplatte': ['datenrettung festplatte', 'festplatte datenrettung', 'festplatte', 'disque dur', 'hard drive', 'hard disk', 'recupero hard disk'],
+  'datenrettung-usb': ['datenrettung usb', 'usb stick datenrettung', 'usb stick', 'cle usb', 'chiavetta usb', 'chiavetta'],
+  'datenrettung-sd': ['datenrettung sd', 'sd karte datenrettung', 'sd karte', 'carte sd', 'sd card', 'scheda sd'],
 };
 
 export function getFactsForKeyword(seedKeyword: string, locale = 'de-DE'): MediaFact | null {

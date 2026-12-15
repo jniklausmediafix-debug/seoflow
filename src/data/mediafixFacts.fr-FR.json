@@ -3,7 +3,7 @@
   "origin": "https://mediafix.fr",
   "phone": "",
   "currency": "EUR",
-  "generatedAt": "2026-12-15T01:38:45.777Z",
+  "generatedAt": "2026-12-15T14:59:38.337Z",
   "source": "mediafix.fr Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
   "global": {
     "outputFormats": "MP4 (standard) ; sur demande aussi DVD, clé USB ou téléchargement",
@@ -16,7 +16,7 @@
       "key": "videokassetten",
       "label": "Cassettes vidéo",
       "url": "https://mediafix.fr/numerisation-cassettes-video/",
-      "abPrice": "16,09",
+      "abPrice": "14,94",
       "priceUnit": "par cassette",
       "group": "video",
       "httpStatus": 200
@@ -25,7 +25,7 @@
       "key": "dias",
       "label": "Diapositives",
       "url": "https://mediafix.fr/numerisation-diapositives/",
-      "abPrice": "0,13",
+      "abPrice": "0,12",
       "priceUnit": "par pièce",
       "group": "bild",
       "httpStatus": 200
@@ -34,7 +34,7 @@
       "key": "negative",
       "label": "Négatifs",
       "url": "https://mediafix.fr/numerisation-negatifs/",
-      "abPrice": "0,17",
+      "abPrice": "0,16",
       "priceUnit": "par pièce",
       "group": "bild",
       "httpStatus": 200
@@ -43,7 +43,7 @@
       "key": "fotos",
       "label": "Photos",
       "url": "https://mediafix.fr/numerisation-photos/",
-      "abPrice": "0,17",
+      "abPrice": "0,16",
       "priceUnit": "par pièce",
       "group": "bild",
       "httpStatus": 200
@@ -52,7 +52,7 @@
       "key": "musikkassetten",
       "label": "Cassettes audio",
       "url": "https://mediafix.fr/numerisation-cassettes-audio/",
-      "abPrice": "5,59",
+      "abPrice": "5,19",
       "priceUnit": "par cassette",
       "group": "audio",
       "httpStatus": 200
@@ -61,7 +61,7 @@
       "key": "tonbaender",
       "label": "Bandes magnétiques",
       "url": "https://mediafix.fr/numerisation-bandes-magnetiques-audio/",
-      "abPrice": "5,59",
+      "abPrice": "5,19",
       "priceUnit": "par cassette",
       "group": "audio",
       "httpStatus": 200

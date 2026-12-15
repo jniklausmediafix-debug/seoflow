@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { loadStoredFacts, checkDrift } from '@/lib/factbase';
+import { loadStoredFacts, checkDrift, getFactsForKeyword, formatPrice } from '@/lib/factbase';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 120; // Live-Crawl von ~41 Seiten
@@ -9,6 +9,19 @@ export const maxDuration = 120; // Live-Crawl von ~41 Seiten
 export async function GET(req: NextRequest) {
   const mode = req.nextUrl.searchParams.get('mode');
   const locale = req.nextUrl.searchParams.get('locale') || 'de-DE';
+
+  if (mode === 'match') {
+    const seed = req.nextUrl.searchParams.get('seed') || '';
+    const facts = loadStoredFacts(locale);
+    const fact = getFactsForKeyword(seed, locale);
+    return NextResponse.json({
+      locale, seed,
+      matchedKey: fact?.key ?? null,
+      label: fact?.label ?? null,
+      price: fact?.abPrice ? formatPrice(fact.abPrice, facts?.currency) : null,
+      priceUnit: fact?.priceUnit ?? null,
+    });
+  }
 
   if (mode === 'check') {
     if (!loadStoredFacts(locale)) {
