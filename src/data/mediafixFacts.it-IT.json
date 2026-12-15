@@ -1,0 +1,169 @@
+{
+  "locale": "it-IT",
+  "origin": "https://mediafixdigitale.it",
+  "phone": "",
+  "currency": "EUR",
+  "generatedAt": "2026-12-15T01:41:10.331Z",
+  "source": "mediafixdigitale.it Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
+  "global": {
+    "outputFormats": "MP4 (standard); su richiesta anche DVD, chiavetta USB o download",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": false,
+    "hinweis": "Prezzo di partenza (a partire da) di ogni pagina di servizio, in EUR. Usare solo valori verificati, non inventare nulla."
+  },
+  "mediaTypes": [
+    {
+      "key": "vhs",
+      "label": "VHS",
+      "url": "https://mediafixdigitale.it/convertire-vhs-in-digitale/",
+      "abPrice": "13,99",
+      "priceUnit": "per cassetta",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "videokassetten",
+      "label": "Videocassette",
+      "url": "https://mediafixdigitale.it/convertire-videocassette-in-digitale/",
+      "abPrice": "13,99",
+      "priceUnit": "per cassetta",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video8",
+      "label": "Video 8",
+      "url": "https://mediafixdigitale.it/convertire-video-8-in-digitale/",
+      "abPrice": "13,99",
+      "priceUnit": "per cassetta",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "hi8",
+      "label": "Hi8",
+      "url": "https://mediafixdigitale.it/convertire-hi8-in-digitale/",
+      "abPrice": "13,99",
+      "priceUnit": "per cassetta",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "minidv",
+      "label": "MiniDV",
+      "url": "https://mediafixdigitale.it/convertire-mini-dv-in-digitale/",
+      "abPrice": "13,99",
+      "priceUnit": "per cassetta",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "vhs-c",
+      "label": "VHS-C",
+      "url": "https://mediafixdigitale.it/convertire-vhs-c-in-digitale/",
+      "abPrice": "13,99",
+      "priceUnit": "per cassetta",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "super8",
+      "label": "Super 8",
+      "url": "https://mediafixdigitale.it/convertire-super-8-in-digitale/",
+      "abPrice": "6,99",
+      "priceUnit": "per film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "dias",
+      "label": "Diapositive",
+      "url": "https://mediafixdigitale.it/digitalizzare-diapositive/",
+      "abPrice": "0,13",
+      "priceUnit": "per pezzo",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "negative",
+      "label": "Negativi",
+      "url": "https://mediafixdigitale.it/digitalizzare-negativi/",
+      "abPrice": "0,16",
+      "priceUnit": "per pezzo",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotos",
+      "label": "Foto",
+      "url": "https://mediafixdigitale.it/digitalizzazione-foto/",
+      "abPrice": "0,19",
+      "priceUnit": "per pezzo",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotoalben",
+      "label": "Album fotografici",
+      "url": "https://mediafixdigitale.it/digitalizzare-album-fotografici/",
+      "abPrice": "0,45",
+      "priceUnit": "per pezzo",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "mittelformate",
+      "label": "Medio formato",
+      "url": "https://mediafixdigitale.it/digitalizzare-formato-medio/",
+      "abPrice": "0,84",
+      "priceUnit": "per pezzo",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "musikkassetten",
+      "label": "Musicassette",
+      "url": "https://mediafixdigitale.it/convertire-musicassette-in-digitale/",
+      "abPrice": "16,99",
+      "priceUnit": "per cassetta",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "cd-dvd",
+      "label": "CD/DVD",
+      "url": "https://mediafixdigitale.it/convertire-cd-in-digitale/",
+      "abPrice": "5,99",
+      "priceUnit": "per supporto",
+      "group": "daten",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-festplatte",
+      "label": "Recupero hard disk",
+      "url": "https://mediafixdigitale.it/recupero-dati-hard-disk/",
+      "abPrice": "350,00",
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-usb",
+      "label": "Recupero chiavetta USB",
+      "url": "https://mediafixdigitale.it/recupero-dati-chiavetta-usb/",
+      "abPrice": "99,00",
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-sd",
+      "label": "Recupero scheda SD",
+      "url": "https://mediafixdigitale.it/recupero-dati-scheda-sd/",
+      "abPrice": "89,00",
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    }
+  ]
+}

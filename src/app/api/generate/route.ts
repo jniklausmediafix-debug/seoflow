@@ -7,7 +7,7 @@ import { getLocaleUrls, getLocaleDomain } from '@/lib/sitemap';
 import { COMPONENT_CSS } from '@/lib/componentCss';
 import { localizationPromptRules, checkLocalization, htmlToPlainText } from '@/lib/localization';
 import { isContentCompetitor } from '@/lib/serpFilter';
-import { getFactsForKeyword, loadStoredFacts } from '@/lib/factbase';
+import { getFactsForKeyword, loadStoredFacts, formatPrice } from '@/lib/factbase';
 
 // Verifizierte MEDIAFIX-Fakten als Prompt-Block. Nur echte ab-Preise/Formate aus der
 // Faktenbasis — damit Claude keine Preise/Lieferzeiten mehr erfindet (M4).
@@ -15,10 +15,11 @@ function buildFactsSection(seedKeyword: string, locale: string): string {
   const fb = loadStoredFacts(locale);
   const fact = getFactsForKeyword(seedKeyword, locale);
   const formats = fb?.global.outputFormats ?? 'MP4 (Standard); auf Wunsch DVD, USB-Stick oder Download';
+  const priceStr = fact?.abPrice ? formatPrice(fact.abPrice, fb?.currency) : '';
   const lines: string[] = ['VERIFIZIERTE MEDIAFIX-FAKTEN (NUR diese Werte verwenden — nichts hinzuerfinden):'];
   if (fact?.abPrice) {
     lines.push(`- Leistung: ${fact.label}`);
-    lines.push(`- Preis: ab ${fact.abPrice} €${fact.priceUnit ? ' ' + fact.priceUnit : ''} — exakt so nennen ("ab ${fact.abPrice} €"), KEINE andere Zahl oder Preisspanne erfinden`);
+    lines.push(`- Preis: ab ${priceStr}${fact.priceUnit ? ' ' + fact.priceUnit : ''} — exakt diesen Betrag nennen ("ab ${priceStr}"), KEINE andere Zahl oder Preisspanne erfinden`);
   } else if (fact) {
     lines.push(`- Leistung: ${fact.label}`);
     lines.push('- Preis: kein fester ab-Preis (individuelles Angebot) — KEINE konkrete Preiszahl nennen, stattdessen auf kostenlose Beratung / individuelles Angebot verweisen');

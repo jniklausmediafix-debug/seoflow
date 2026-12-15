@@ -2,7 +2,8 @@
   "locale": "de-AT",
   "origin": "https://mediafix.at",
   "phone": "",
-  "generatedAt": "2026-12-15T00:50:23.840Z",
+  "currency": "EUR",
+  "generatedAt": "2026-12-15T01:31:19.862Z",
   "source": "mediafix.at Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
   "global": {
     "outputFormats": "MP4 (Standard); auf Wunsch zusätzlich DVD, USB-Stick oder Download",

@@ -14,8 +14,11 @@ async function loadSources(locale) {
   const raw = await readFile(join(OUT_DIR, `mediafixSources.${locale}.json`), 'utf8');
   const s = JSON.parse(raw);
   return {
-    locale: s.locale, origin: s.origin, phone: s.phone, units: s.units,
-    mediaTypes: s.mediaTypes,
+    locale: s.locale, origin: s.origin, pathPrefix: s.pathPrefix ?? '', phone: s.phone ?? '',
+    currency: s.currency ?? 'EUR',
+    fromWords: s.fromWords ?? ['ab'],
+    proseTrap: s.proseTrap ?? ['Anschaffung', 'Scanner', 'teuer', 'aufwärts', 'kostet', 'Gerät'],
+    units: s.units, global: s.global ?? null, mediaTypes: s.mediaTypes,
   };
 }
 
@@ -23,51 +26,67 @@ const strip = (h) => h
   .replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '')
   .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
   .replace(/&euro;/g, '€').replace(/&#8364;/g, '€').replace(/&#215;/g, 'x')
+  .replace(/&pound;/g, '£').replace(/&#163;/g, '£')
   .replace(/\s+/g, ' ').trim();
+
+// Währungs-Profile: Symbol-Erkennung + Zahlenformat + Anzeige.
+const CURRENCY = {
+  EUR: { symRe: '€', num: '[0-9]{1,4}(?:\\.[0-9]{3})*,[0-9]{2}', display: (v) => `${v} €` },
+  CHF: { symRe: "CHF|Fr\\.?", num: "[0-9]{1,4}(?:['’][0-9]{3})*\\.[0-9]{2}", display: (v) => `CHF ${v}` },
+  GBP: { symRe: '£', num: '[0-9]{1,4}(?:,[0-9]{3})*\\.[0-9]{2}', display: (v) => `£${v}` },
+};
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// "ab/from/à partir de/da"-Preis finden; DIY-Scanner-Kostenprosa verwerfen.
+function extractPrice(text, { currency, fromWords, proseTrap }) {
+  const c = CURRENCY[currency] || CURRENCY.EUR;
+  const re = new RegExp(`(?:(?:${c.symRe})\\s*(${c.num})|(${c.num})\\s*(?:${c.symRe}))`, 'gi');
+  const fromRe = new RegExp('(?:' + fromWords.map(esc).join('|') + ')', 'i');
+  const trapRe = proseTrap.length ? new RegExp(proseTrap.map(esc).join('|'), 'i') : null;
+  for (const mm of text.matchAll(re)) {
+    const idx = mm.index ?? 0;
+    if (!fromRe.test(text.slice(Math.max(0, idx - 30), idx))) continue;          // nur "ab/from…"-Preise
+    if (trapRe && trapRe.test(text.slice(Math.max(0, idx - 48), idx))) continue; // DIY-Prosa
+    return mm[1] || mm[2];
+  }
+  return null;
+}
 
 async function fetchPage(url) {
   const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; mediafix-factbase)' } });
   return { status: r.status, html: r.ok ? await r.text() : '' };
 }
 
+const GERMAN_GLOBAL = {
+  outputFormats: 'MP4 (Standard); auf Wunsch zusätzlich DVD, USB-Stick oder Download',
+  counterShortcode: '[mf-counter show="media" round="on"]',
+  bestpreisgarantie: true,
+  hinweis: 'Preise sind Headline-ab-Preise der jeweiligen Hubseite, Staffel-/Qualitätspreise siehe Preis-Leistungs-Verzeichnis. Nur verifizierte Werte verwenden, nichts hinzuerfinden.',
+};
+
 async function build(cfg) {
+  const disp = (CURRENCY[cfg.currency] || CURRENCY.EUR).display;
   const out = {
-    locale: cfg.locale, origin: cfg.origin, phone: cfg.phone,
+    locale: cfg.locale, origin: cfg.origin, phone: cfg.phone, currency: cfg.currency,
     generatedAt: new Date().toISOString(),
-    source: `${cfg.origin.replace(/^https?:\/\//, '')} Hubseiten (Headline-ab-Preis), automatisch gecrawlt`,
-    global: {
-      outputFormats: 'MP4 (Standard); auf Wunsch zusätzlich DVD, USB-Stick oder Download',
-      counterShortcode: '[mf-counter show="media" round="on"]',
-      bestpreisgarantie: true,
-      hinweis: 'Preise sind Headline-ab-Preise der jeweiligen Hubseite, Staffel-/Qualitätspreise siehe Preis-Leistungs-Verzeichnis. Nur verifizierte Werte verwenden, nichts hinzuerfinden.',
-    },
+    source: `${cfg.origin.replace(/^https?:\/\//, '')}${cfg.pathPrefix} Hubseiten (Headline-ab-Preis), automatisch gecrawlt`,
+    global: cfg.global ?? GERMAN_GLOBAL,
     mediaTypes: [],
   };
   for (const m of cfg.mediaTypes) {
-    const url = `${cfg.origin}/${m.slug}/`;
+    const url = `${cfg.origin}${cfg.pathPrefix}/${m.slug}/`;
     let abPrice = null, status = 0;
     try {
       const { status: st, html } = await fetchPage(url);
       status = st;
-      if (html) {
-        const txt = strip(html);
-        // Alle "ab X,XX €" mit vorangehendem Kontext einsammeln, dann DIY-Scanner-Prosa
-        // ("Ein guter Scanner ist teuer in der Anschaffung (ab 500,00 € aufwärts)") verwerfen.
-        // Erster verbleibender Treffer = der echte MEDIAFIX-Headline-/ab-Preis.
-        for (const mm of txt.matchAll(/ab\s*([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2})\s*€/gi)) {
-          const before = txt.slice(Math.max(0, mm.index - 45), mm.index);
-          if (/Anschaffung|Scanner|teuer|aufwärts|kostet|Gerät/i.test(before)) continue; // DIY-Kostenprosa
-          abPrice = mm[1];
-          break;
-        }
-      }
+      if (html) abPrice = extractPrice(strip(html), cfg);
     } catch (e) { status = -1; }
     out.mediaTypes.push({
       key: m.key, label: m.label, url,
       abPrice, priceUnit: abPrice ? (cfg.units[m.group] ?? null) : null, group: m.group, httpStatus: status,
     });
-    process.stdout.write(`  ${m.label.padEnd(22)} ${abPrice ? 'ab ' + abPrice + ' €' : (m.group === 'datenrettung' ? 'individuell' : 'KEIN PREIS')} (${status})\n`);
-    await new Promise((r) => setTimeout(r, 250)); // höflich: kurze Pause
+    process.stdout.write(`  ${m.label.padEnd(22)} ${abPrice ? 'ab ' + disp(abPrice) : (m.group === 'datenrettung' ? 'individuell' : 'KEIN PREIS')} (${status})\n`);
+    await new Promise((r) => setTimeout(r, 200)); // höflich: kurze Pause
   }
   await mkdir(OUT_DIR, { recursive: true });
   const file = join(OUT_DIR, `mediafixFacts.${cfg.locale}.json`);

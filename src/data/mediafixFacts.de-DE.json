@@ -2,7 +2,8 @@
   "locale": "de-DE",
   "origin": "https://mediafix.de",
   "phone": "0221 / 67 78 69 34",
-  "generatedAt": "2026-12-14T20:13:27.235Z",
+  "currency": "EUR",
+  "generatedAt": "2026-12-15T01:30:10.904Z",
   "source": "mediafix.de Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
   "global": {
     "outputFormats": "MP4 (Standard); auf Wunsch zusätzlich DVD, USB-Stick oder Download",

@@ -5,6 +5,14 @@ import sourcesDe from '@/data/mediafixSources.de-DE.json';
 import storedDe from '@/data/mediafixFacts.de-DE.json';
 import sourcesAt from '@/data/mediafixSources.de-AT.json';
 import storedAt from '@/data/mediafixFacts.de-AT.json';
+import sourcesChDe from '@/data/mediafixSources.de-CH.json';
+import storedChDe from '@/data/mediafixFacts.de-CH.json';
+import sourcesChFr from '@/data/mediafixSources.fr-CH.json';
+import storedChFr from '@/data/mediafixFacts.fr-CH.json';
+import sourcesFr from '@/data/mediafixSources.fr-FR.json';
+import storedFr from '@/data/mediafixFacts.fr-FR.json';
+import sourcesIt from '@/data/mediafixSources.it-IT.json';
+import storedIt from '@/data/mediafixFacts.it-IT.json';
 
 export interface MediaFact {
   key: string;
@@ -20,6 +28,7 @@ export interface Factbase {
   locale: string;
   origin: string;
   phone: string;
+  currency?: string;
   generatedAt: string;
   source: string;
   global: {
@@ -34,6 +43,10 @@ export interface Factbase {
 interface SourceEntry { key: string; label: string; slug: string; group: string }
 interface Sources {
   locale: string; origin: string; phone: string;
+  pathPrefix?: string;
+  currency?: string;
+  fromWords?: string[];
+  proseTrap?: string[];
   units: Record<string, string | null>;
   mediaTypes: SourceEntry[];
 }
@@ -41,10 +54,18 @@ interface Sources {
 const SOURCES: Record<string, Sources> = {
   'de-DE': sourcesDe as Sources,
   'de-AT': sourcesAt as Sources,
+  'de-CH': sourcesChDe as Sources,
+  'fr-CH': sourcesChFr as Sources,
+  'fr-FR': sourcesFr as Sources,
+  'it-IT': sourcesIt as Sources,
 };
 const STORED: Record<string, Factbase> = {
   'de-DE': storedDe as Factbase,
   'de-AT': storedAt as Factbase,
+  'de-CH': storedChDe as Factbase,
+  'fr-CH': storedChFr as Factbase,
+  'fr-FR': storedFr as Factbase,
+  'it-IT': storedIt as Factbase,
 };
 
 export function loadStoredFacts(locale = 'de-DE'): Factbase | null {
@@ -57,16 +78,35 @@ function stripHtml(h: string): string {
     .replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '')
     .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
     .replace(/&euro;/g, '€').replace(/&#8364;/g, '€').replace(/&#215;/g, 'x')
+    .replace(/&pound;/g, '£').replace(/&#163;/g, '£')
     .replace(/\s+/g, ' ').trim();
 }
 
-// Erster echter "ab X,XX €"-Preis; DIY-Scanner-Kostenprosa wird verworfen.
-function extractAbPrice(text: string): string | null {
-  const matches = Array.from(text.matchAll(/ab\s*([0-9]{1,3}(?:\.[0-9]{3})*,[0-9]{2})\s*€/gi));
-  for (const mm of matches) {
-    const before = text.slice(Math.max(0, (mm.index ?? 0) - 45), mm.index ?? 0);
-    if (/Anschaffung|Scanner|teuer|aufwärts|kostet|Gerät/i.test(before)) continue;
-    return mm[1];
+// Währungs-Profile: Symbol-Erkennung, Zahlenformat, Anzeige.
+const CURRENCY: Record<string, { symRe: string; num: string; display: (v: string) => string }> = {
+  EUR: { symRe: '€', num: '[0-9]{1,4}(?:\\.[0-9]{3})*,[0-9]{2}', display: (v) => `${v} €` },
+  CHF: { symRe: "CHF|Fr\\.?", num: "[0-9]{1,4}(?:['’][0-9]{3})*\\.[0-9]{2}", display: (v) => `CHF ${v}` },
+  GBP: { symRe: '£', num: '[0-9]{1,4}(?:,[0-9]{3})*\\.[0-9]{2}', display: (v) => `£${v}` },
+};
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export function formatPrice(value: string, currency = 'EUR'): string {
+  return (CURRENCY[currency] || CURRENCY.EUR).display(value);
+}
+
+// "ab/from/à partir de/da"-Preis finden; DIY-Scanner-Kostenprosa verwerfen.
+function extractPrice(text: string, src: Sources): string | null {
+  const c = CURRENCY[src.currency || 'EUR'] || CURRENCY.EUR;
+  const fromWords = src.fromWords ?? ['ab'];
+  const proseTrap = src.proseTrap ?? ['Anschaffung', 'Scanner', 'teuer', 'aufwärts', 'kostet', 'Gerät'];
+  const re = new RegExp(`(?:(?:${c.symRe})\\s*(${c.num})|(${c.num})\\s*(?:${c.symRe}))`, 'gi');
+  const fromRe = new RegExp('(?:' + fromWords.map(esc).join('|') + ')', 'i');
+  const trapRe = proseTrap.length ? new RegExp(proseTrap.map(esc).join('|'), 'i') : null;
+  for (const mm of Array.from(text.matchAll(re))) {
+    const idx = mm.index ?? 0;
+    if (!fromRe.test(text.slice(Math.max(0, idx - 30), idx))) continue;
+    if (trapRe && trapRe.test(text.slice(Math.max(0, idx - 48), idx))) continue;
+    return mm[1] || mm[2];
   }
   return null;
 }
@@ -95,9 +135,9 @@ export async function crawlLiveFacts(locale = 'de-DE'): Promise<MediaFact[]> {
     while (i < src.mediaTypes.length) {
       const idx = i++;
       const m = src.mediaTypes[idx];
-      const url = `${src.origin}/${m.slug}/`;
+      const url = `${src.origin}${src.pathPrefix ?? ''}/${m.slug}/`;
       const { status, text } = await fetchText(url);
-      const abPrice = text ? extractAbPrice(text) : null;
+      const abPrice = text ? extractPrice(text, src) : null;
       results[idx] = {
         key: m.key, label: m.label, url,
         abPrice, priceUnit: abPrice ? src.units[m.group] ?? null : null,

@@ -1,0 +1,36 @@
+{
+  "locale": "fr-FR",
+  "origin": "https://mediafix.fr",
+  "pathPrefix": "",
+  "phone": "",
+  "currency": "EUR",
+  "fromWords": ["à partir de", "a partir de", "dès", "des"],
+  "proseTrap": ["acquisition", "scanner", "coûte", "coûteux", "cher", "appareil", "achat", "acheter"],
+  "units": {
+    "video": "par cassette",
+    "film": "par film",
+    "bild": "par pièce",
+    "audio": "par cassette",
+    "daten": "par support",
+    "dokument": "par page",
+    "datenrettung": null
+  },
+  "global": {
+    "outputFormats": "MP4 (standard) ; sur demande aussi DVD, clé USB ou téléchargement",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": false,
+    "hinweis": "Prix d'appel (à partir de) de chaque page de service, en EUR. N'utiliser que les valeurs vérifiées, ne rien inventer."
+  },
+  "mediaTypes": [
+    { "key": "videokassetten", "label": "Cassettes vidéo", "slug": "numerisation-cassettes-video", "group": "video" },
+    { "key": "dias", "label": "Diapositives", "slug": "numerisation-diapositives", "group": "bild" },
+    { "key": "negative", "label": "Négatifs", "slug": "numerisation-negatifs", "group": "bild" },
+    { "key": "fotos", "label": "Photos", "slug": "numerisation-photos", "group": "bild" },
+    { "key": "musikkassetten", "label": "Cassettes audio", "slug": "numerisation-cassettes-audio", "group": "audio" },
+    { "key": "tonbaender", "label": "Bandes magnétiques", "slug": "numerisation-bandes-magnetiques-audio", "group": "audio" },
+    { "key": "hasselblad", "label": "Hasselblad", "slug": "numerisation-hd-avec-le-scanner-hasselblad-flextight-x5", "group": "bild" },
+    { "key": "datenrettung-festplatte", "label": "Récupération disque dur", "slug": "recuperation-donnees-disque-dur", "group": "datenrettung" },
+    { "key": "datenrettung-usb", "label": "Récupération clé USB", "slug": "recuperation-de-donnees-d-une-cle-usb", "group": "datenrettung" },
+    { "key": "datenrettung-sd", "label": "Récupération carte SD", "slug": "recuperation-de-donnees-d-une-carte-sd", "group": "datenrettung" }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "locale": "it-IT",
+  "origin": "https://mediafixdigitale.it",
+  "pathPrefix": "",
+  "phone": "",
+  "currency": "EUR",
+  "fromWords": ["a partire da", "da"],
+  "proseTrap": ["scanner", "costoso", "costa", "acquisto", "caro", "comprare", "dispositivo"],
+  "units": {
+    "video": "per cassetta",
+    "film": "per film",
+    "bild": "per pezzo",
+    "audio": "per cassetta",
+    "daten": "per supporto",
+    "dokument": "per pagina",
+    "datenrettung": null
+  },
+  "global": {
+    "outputFormats": "MP4 (standard); su richiesta anche DVD, chiavetta USB o download",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": false,
+    "hinweis": "Prezzo di partenza (a partire da) di ogni pagina di servizio, in EUR. Usare solo valori verificati, non inventare nulla."
+  },
+  "mediaTypes": [
+    { "key": "vhs", "label": "VHS", "slug": "convertire-vhs-in-digitale", "group": "video" },
+    { "key": "videokassetten", "label": "Videocassette", "slug": "convertire-videocassette-in-digitale", "group": "video" },
+    { "key": "video8", "label": "Video 8", "slug": "convertire-video-8-in-digitale", "group": "video" },
+    { "key": "hi8", "label": "Hi8", "slug": "convertire-hi8-in-digitale", "group": "video" },
+    { "key": "minidv", "label": "MiniDV", "slug": "convertire-mini-dv-in-digitale", "group": "video" },
+    { "key": "vhs-c", "label": "VHS-C", "slug": "convertire-vhs-c-in-digitale", "group": "video" },
+    { "key": "super8", "label": "Super 8", "slug": "convertire-super-8-in-digitale", "group": "film" },
+    { "key": "dias", "label": "Diapositive", "slug": "digitalizzare-diapositive", "group": "bild" },
+    { "key": "negative", "label": "Negativi", "slug": "digitalizzare-negativi", "group": "bild" },
+    { "key": "fotos", "label": "Foto", "slug": "digitalizzazione-foto", "group": "bild" },
+    { "key": "fotoalben", "label": "Album fotografici", "slug": "digitalizzare-album-fotografici", "group": "bild" },
+    { "key": "mittelformate", "label": "Medio formato", "slug": "digitalizzare-formato-medio", "group": "bild" },
+    { "key": "musikkassetten", "label": "Musicassette", "slug": "convertire-musicassette-in-digitale", "group": "audio" },
+    { "key": "cd-dvd", "label": "CD/DVD", "slug": "convertire-cd-in-digitale", "group": "daten" },
+    { "key": "datenrettung-festplatte", "label": "Recupero hard disk", "slug": "recupero-dati-hard-disk", "group": "datenrettung" },
+    { "key": "datenrettung-usb", "label": "Recupero chiavetta USB", "slug": "recupero-dati-chiavetta-usb", "group": "datenrettung" },
+    { "key": "datenrettung-sd", "label": "Recupero scheda SD", "slug": "recupero-dati-scheda-sd", "group": "datenrettung" }
+  ]
+}

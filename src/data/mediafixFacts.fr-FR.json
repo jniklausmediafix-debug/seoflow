@@ -1,0 +1,106 @@
+{
+  "locale": "fr-FR",
+  "origin": "https://mediafix.fr",
+  "phone": "",
+  "currency": "EUR",
+  "generatedAt": "2026-12-15T01:38:45.777Z",
+  "source": "mediafix.fr Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
+  "global": {
+    "outputFormats": "MP4 (standard) ; sur demande aussi DVD, clé USB ou téléchargement",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": false,
+    "hinweis": "Prix d'appel (à partir de) de chaque page de service, en EUR. N'utiliser que les valeurs vérifiées, ne rien inventer."
+  },
+  "mediaTypes": [
+    {
+      "key": "videokassetten",
+      "label": "Cassettes vidéo",
+      "url": "https://mediafix.fr/numerisation-cassettes-video/",
+      "abPrice": "16,09",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "dias",
+      "label": "Diapositives",
+      "url": "https://mediafix.fr/numerisation-diapositives/",
+      "abPrice": "0,13",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "negative",
+      "label": "Négatifs",
+      "url": "https://mediafix.fr/numerisation-negatifs/",
+      "abPrice": "0,17",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotos",
+      "label": "Photos",
+      "url": "https://mediafix.fr/numerisation-photos/",
+      "abPrice": "0,17",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "musikkassetten",
+      "label": "Cassettes audio",
+      "url": "https://mediafix.fr/numerisation-cassettes-audio/",
+      "abPrice": "5,59",
+      "priceUnit": "par cassette",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "tonbaender",
+      "label": "Bandes magnétiques",
+      "url": "https://mediafix.fr/numerisation-bandes-magnetiques-audio/",
+      "abPrice": "5,59",
+      "priceUnit": "par cassette",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "hasselblad",
+      "label": "Hasselblad",
+      "url": "https://mediafix.fr/numerisation-hd-avec-le-scanner-hasselblad-flextight-x5/",
+      "abPrice": "9,00",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-festplatte",
+      "label": "Récupération disque dur",
+      "url": "https://mediafix.fr/recuperation-donnees-disque-dur/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-usb",
+      "label": "Récupération clé USB",
+      "url": "https://mediafix.fr/recuperation-de-donnees-d-une-cle-usb/",
+      "abPrice": "159,00",
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-sd",
+      "label": "Récupération carte SD",
+      "url": "https://mediafix.fr/recuperation-de-donnees-d-une-carte-sd/",
+      "abPrice": "159,00",
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    }
+  ]
+}

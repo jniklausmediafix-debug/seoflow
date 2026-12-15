@@ -1,0 +1,358 @@
+{
+  "locale": "de-CH",
+  "origin": "https://mediafix.ch",
+  "phone": "",
+  "currency": "CHF",
+  "generatedAt": "2026-12-15T01:35:30.774Z",
+  "source": "mediafix.ch/de Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
+  "global": {
+    "outputFormats": "MP4 (Standard); auf Wunsch zusätzlich DVD, USB-Stick oder Download",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": false,
+    "hinweis": "Preise sind Headline-ab-Preise der jeweiligen Hubseite in CHF. Nur verifizierte Werte verwenden, nichts hinzuerfinden."
+  },
+  "mediaTypes": [
+    {
+      "key": "vhs",
+      "label": "VHS",
+      "url": "https://mediafix.ch/de/vhs-digitalisieren/",
+      "abPrice": "21.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "videokassetten",
+      "label": "Videokassetten",
+      "url": "https://mediafix.ch/de/videokassetten-digitalisieren/",
+      "abPrice": "21.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video8",
+      "label": "Video 8",
+      "url": "https://mediafix.ch/de/video-8-digitalisieren/",
+      "abPrice": "21.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "hi8",
+      "label": "Hi8",
+      "url": "https://mediafix.ch/de/hi8-digitalisieren/",
+      "abPrice": "21.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "digital8",
+      "label": "Digital8",
+      "url": "https://mediafix.ch/de/digital8-digitalisieren/",
+      "abPrice": "21.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "minidv",
+      "label": "MiniDV",
+      "url": "https://mediafix.ch/de/minidv-digitalisieren/",
+      "abPrice": "21.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "vhs-c",
+      "label": "VHS-C",
+      "url": "https://mediafix.ch/de/vhs-c-digitalisieren/",
+      "abPrice": "21.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "s-vhs",
+      "label": "S-VHS",
+      "url": "https://mediafix.ch/de/s-vhs-digitalisieren/",
+      "abPrice": "21.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "betamax",
+      "label": "Betamax",
+      "url": "https://mediafix.ch/de/betamax-digitalisieren/",
+      "abPrice": "33.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "u-matic",
+      "label": "U-matic",
+      "url": "https://mediafix.ch/de/u-matic-digitalisieren/",
+      "abPrice": "33.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video2000",
+      "label": "Video 2000",
+      "url": "https://mediafix.ch/de/video-2000-digitalisieren/",
+      "abPrice": "33.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "dvcam",
+      "label": "DVCAM",
+      "url": "https://mediafix.ch/de/dvcam-digitalisieren/",
+      "abPrice": "33.00",
+      "priceUnit": "pro Kassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "super8",
+      "label": "Super 8",
+      "url": "https://mediafix.ch/de/super-8-digitalisieren/",
+      "abPrice": "12.00",
+      "priceUnit": "pro Film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "normal8",
+      "label": "Normal 8",
+      "url": "https://mediafix.ch/de/normal-8-digitalisieren/",
+      "abPrice": "12.00",
+      "priceUnit": "pro Film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "16mm",
+      "label": "16-mm-Film",
+      "url": "https://mediafix.ch/de/16-mm-digitalisieren/",
+      "abPrice": "35.00",
+      "priceUnit": "pro Film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "schmalfilme",
+      "label": "Schmalfilme",
+      "url": "https://mediafix.ch/de/schmalfilme-digitalisieren/",
+      "abPrice": "12.00",
+      "priceUnit": "pro Film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "dias",
+      "label": "Dias",
+      "url": "https://mediafix.ch/de/dias-digitalisieren/",
+      "abPrice": "0.25",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "negative",
+      "label": "Negative",
+      "url": "https://mediafix.ch/de/negative-digitalisieren/",
+      "abPrice": "0.40",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotos",
+      "label": "Fotos",
+      "url": "https://mediafix.ch/de/fotos-digitalisieren/",
+      "abPrice": "0.37",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotoalben",
+      "label": "Fotoalben",
+      "url": "https://mediafix.ch/de/fotoalben-digitalisieren/",
+      "abPrice": "0.65",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "mittelformate",
+      "label": "Mittelformate",
+      "url": "https://mediafix.ch/de/mittelformate-digitalisieren/",
+      "abPrice": "1.00",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "grossformate",
+      "label": "Großformate",
+      "url": "https://mediafix.ch/de/grossformate-digitalisieren/",
+      "abPrice": "2.50",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "aps",
+      "label": "APS-Filme",
+      "url": "https://mediafix.ch/de/aps-filme-digitalisieren/",
+      "abPrice": "0.50",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "instamatic",
+      "label": "Instamatic",
+      "url": "https://mediafix.ch/de/instamatic-digitalisieren/",
+      "abPrice": "0.68",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "minox",
+      "label": "Minox",
+      "url": "https://mediafix.ch/de/minox-digitalisieren/",
+      "abPrice": "0.68",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "panorama",
+      "label": "Panorama",
+      "url": "https://mediafix.ch/de/panorama-digitalisieren/",
+      "abPrice": "0.70",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "pocket",
+      "label": "Pocketformate",
+      "url": "https://mediafix.ch/de/pocket-digitalisieren/",
+      "abPrice": "0.68",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "halbformate",
+      "label": "Halbformate",
+      "url": "https://mediafix.ch/de/halbformate-digitalisieren/",
+      "abPrice": "0.70",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "sonderformate",
+      "label": "Sonderformate",
+      "url": "https://mediafix.ch/de/sonderformate-digitalisieren/",
+      "abPrice": "0.68",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "hasselblad",
+      "label": "Hasselblad",
+      "url": "https://mediafix.ch/de/hasselblad-digitalisierung/",
+      "abPrice": "4.00",
+      "priceUnit": "pro Stück",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "musikkassetten",
+      "label": "Musikkassetten",
+      "url": "https://mediafix.ch/de/musikkassetten-digitalisieren/",
+      "abPrice": "20.00",
+      "priceUnit": "pro Kassette",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "tonbaender",
+      "label": "Tonbänder",
+      "url": "https://mediafix.ch/de/tonbaender-digitalisieren/",
+      "abPrice": "20.00",
+      "priceUnit": "pro Kassette",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "dat",
+      "label": "DAT-Kassetten",
+      "url": "https://mediafix.ch/de/dat-kassetten-digitalisieren/",
+      "abPrice": "20.00",
+      "priceUnit": "pro Kassette",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "cd-dvd",
+      "label": "CD/DVD",
+      "url": "https://mediafix.ch/de/cd-dvd-digitalisieren/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "daten",
+      "httpStatus": 200
+    },
+    {
+      "key": "dokumente",
+      "label": "Dokumente",
+      "url": "https://mediafix.ch/de/dokumente-scannen/",
+      "abPrice": "0.08",
+      "priceUnit": "pro Seite",
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "visitenkarten",
+      "label": "Visitenkarten",
+      "url": "https://mediafix.ch/de/visitenkarten-scannen/",
+      "abPrice": "1.10",
+      "priceUnit": "pro Seite",
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "mikrofilme",
+      "label": "Mikrofilme",
+      "url": "https://mediafix.ch/de/mikrofilme-digitalisieren/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "archive",
+      "label": "Archive",
+      "url": "https://mediafix.ch/de/archive-digitalisieren/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "dokument",
+      "httpStatus": 200
+    }
+  ]
+}

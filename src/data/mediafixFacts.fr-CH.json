@@ -1,0 +1,322 @@
+{
+  "locale": "fr-CH",
+  "origin": "https://mediafix.ch",
+  "phone": "",
+  "currency": "CHF",
+  "generatedAt": "2026-12-15T01:37:22.591Z",
+  "source": "mediafix.ch/fr Hubseiten (Headline-ab-Preis), automatisch gecrawlt",
+  "global": {
+    "outputFormats": "MP4 (standard) ; sur demande aussi DVD, clé USB ou téléchargement",
+    "counterShortcode": "[mf-counter show=\"media\" round=\"on\"]",
+    "bestpreisgarantie": false,
+    "hinweis": "Prix d'appel (à partir de) de chaque page de service, en CHF. N'utiliser que les valeurs vérifiées, ne rien inventer."
+  },
+  "mediaTypes": [
+    {
+      "key": "vhs",
+      "label": "VHS",
+      "url": "https://mediafix.ch/fr/numerisation-vhs/",
+      "abPrice": "21.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "videokassetten",
+      "label": "Cassettes vidéo",
+      "url": "https://mediafix.ch/fr/numerisation-cassettes-video/",
+      "abPrice": "22.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video8",
+      "label": "Video 8",
+      "url": "https://mediafix.ch/fr/numerisation-video-8/",
+      "abPrice": "21.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "hi8",
+      "label": "Hi8",
+      "url": "https://mediafix.ch/fr/numerisation-hi8/",
+      "abPrice": "21.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "digital8",
+      "label": "Digital8",
+      "url": "https://mediafix.ch/fr/numerisation-digital-8/",
+      "abPrice": "21.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "minidv",
+      "label": "MiniDV",
+      "url": "https://mediafix.ch/fr/numerisation-minidv/",
+      "abPrice": "21.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "vhs-c",
+      "label": "VHS-C",
+      "url": "https://mediafix.ch/fr/numerisation-vhs-c/",
+      "abPrice": "21.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "s-vhs",
+      "label": "S-VHS",
+      "url": "https://mediafix.ch/fr/numerisation-s-vhs-et-s-vhs-c/",
+      "abPrice": "21.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "betamax",
+      "label": "Betamax",
+      "url": "https://mediafix.ch/fr/numerisation-betacam-betamax/",
+      "abPrice": "33.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "u-matic",
+      "label": "U-matic",
+      "url": "https://mediafix.ch/fr/numerisation-u-matic/",
+      "abPrice": "33.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "video2000",
+      "label": "Video 2000",
+      "url": "https://mediafix.ch/fr/numerisation-de-video-2000/",
+      "abPrice": "33.00",
+      "priceUnit": "par cassette",
+      "group": "video",
+      "httpStatus": 200
+    },
+    {
+      "key": "super8",
+      "label": "Super 8",
+      "url": "https://mediafix.ch/fr/numerisation-super8/",
+      "abPrice": "12.00",
+      "priceUnit": "par film",
+      "group": "film",
+      "httpStatus": 200
+    },
+    {
+      "key": "dias",
+      "label": "Diapositives",
+      "url": "https://mediafix.ch/fr/numerisation-diapositives/",
+      "abPrice": "0.25",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "negative",
+      "label": "Négatifs",
+      "url": "https://mediafix.ch/fr/numerisation-negatifs/",
+      "abPrice": "0.40",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotos",
+      "label": "Photos",
+      "url": "https://mediafix.ch/fr/numerisation-photos/",
+      "abPrice": "0.37",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "fotoalben",
+      "label": "Albums photos",
+      "url": "https://mediafix.ch/fr/numerisation-albums-photos/",
+      "abPrice": "0.65",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "mittelformate",
+      "label": "Moyen format",
+      "url": "https://mediafix.ch/fr/numerisation-moyen-format/",
+      "abPrice": "0.99",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "grossformate",
+      "label": "Grand format",
+      "url": "https://mediafix.ch/fr/numerisation-grand-format/",
+      "abPrice": "2.50",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "aps",
+      "label": "Films APS",
+      "url": "https://mediafix.ch/fr/numeriser-des-pellicules-aps/",
+      "abPrice": "0.50",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "instamatic",
+      "label": "Instamatic",
+      "url": "https://mediafix.ch/fr/numeriser-des-instamatic/",
+      "abPrice": "0.68",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "minox",
+      "label": "Minox",
+      "url": "https://mediafix.ch/fr/numeriser-images-minox/",
+      "abPrice": "0.68",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "panorama",
+      "label": "Panorama",
+      "url": "https://mediafix.ch/fr/numeriser-des-images-panoramiques/",
+      "abPrice": "0.70",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "pocket",
+      "label": "Pocket",
+      "url": "https://mediafix.ch/fr/numeriser-images-pocket/",
+      "abPrice": "0.68",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "halbformate",
+      "label": "Demi-format",
+      "url": "https://mediafix.ch/fr/numeriser-des-images-demi-format/",
+      "abPrice": "0.70",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "sonderformate",
+      "label": "Formats spéciaux",
+      "url": "https://mediafix.ch/fr/numerisation-formats-speciaux/",
+      "abPrice": "0.68",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "hasselblad",
+      "label": "Hasselblad",
+      "url": "https://mediafix.ch/fr/numerisation-hd-avec-le-scanner-hasselblad-flextight-x5/",
+      "abPrice": "10.00",
+      "priceUnit": "par pièce",
+      "group": "bild",
+      "httpStatus": 200
+    },
+    {
+      "key": "musikkassetten",
+      "label": "Cassettes audio",
+      "url": "https://mediafix.ch/fr/numerisation-cassettes-audio/",
+      "abPrice": "20.00",
+      "priceUnit": "par cassette",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "tonbaender",
+      "label": "Bandes magnétiques",
+      "url": "https://mediafix.ch/fr/numerisation-bandes-magnetiques-audio/",
+      "abPrice": "20.00",
+      "priceUnit": "par cassette",
+      "group": "audio",
+      "httpStatus": 200
+    },
+    {
+      "key": "mikrofilme",
+      "label": "Microformes",
+      "url": "https://mediafix.ch/fr/numerisation-de-microformes/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "archive",
+      "label": "Archives",
+      "url": "https://mediafix.ch/fr/numerisation-darchives/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "visitenkarten",
+      "label": "Cartes de visite",
+      "url": "https://mediafix.ch/fr/numeriser-des-cartes-de-visite/",
+      "abPrice": "1.10",
+      "priceUnit": "par page",
+      "group": "dokument",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-festplatte",
+      "label": "Récupération disque dur",
+      "url": "https://mediafix.ch/fr/recuperation-donnees-disque-dur/",
+      "abPrice": null,
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-usb",
+      "label": "Récupération clé USB",
+      "url": "https://mediafix.ch/fr/recuperation-de-donnees-d-une-cle-usb/",
+      "abPrice": "160.00",
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    },
+    {
+      "key": "datenrettung-sd",
+      "label": "Récupération carte SD",
+      "url": "https://mediafix.ch/fr/recuperation-de-donnees-d-une-carte-sd/",
+      "abPrice": "160.00",
+      "priceUnit": null,
+      "group": "datenrettung",
+      "httpStatus": 200
+    }
+  ]
+}
