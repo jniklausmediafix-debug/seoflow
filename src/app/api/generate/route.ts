@@ -1073,6 +1073,98 @@ ${text}` }],
   }
 }
 
+// M6b: Auto-Korrektur-Pass. Nimmt die von runFactCheck gemeldeten Befunde und lässt ein
+// zweites Modell NUR die beanstandeten Stellen chirurgisch korrigieren — als exakte
+// Ersetzungspaare (find→replace), die programmatisch angewandt werden. Dadurch ändert sich
+// ausschließlich das Beanstandete; HTML-Struktur, Shortcodes und alles andere bleiben
+// byte-identisch. Das Modell erfindet keine neuen Zahlen oder Quellen: Widersprüche werden
+// auf EINEN Wert vereinheitlicht, sachlich Falsches gestrichen/korrigiert, unbelegte
+// Superlative und harte Zahlen entschärft oder entfernt. Der volle Kontext (Fließtext +
+// FAQ + Kernaussagen) liegt an, damit auch quer liegende Widersprüche aufgelöst werden.
+async function runFactCorrection(
+  parts: { articleHtml: string; faq: Array<{ question: string; answer: string }>; takeaways: string[] },
+  findings: import('@/types').QualityCheck[],
+  lc: LocaleConfig,
+): Promise<{ articleHtml: string; faq: Array<{ question: string; answer: string }>; takeaways: string[]; applied: number }> {
+  const result = {
+    articleHtml: parts.articleHtml,
+    faq: parts.faq.map((f) => ({ ...f })),
+    takeaways: [...parts.takeaways],
+    applied: 0,
+  };
+  if (!findings.length) return result;
+  const context = [
+    'ARTIKEL-HTML:', parts.articleHtml,
+    '', 'FAQ:', ...parts.faq.map((f, i) => `F${i + 1}: ${f.question}\nA${i + 1}: ${f.answer}`),
+    '', 'KERNAUSSAGEN:', ...parts.takeaways.map((t, i) => `K${i + 1}: ${t}`),
+  ].join('\n').slice(0, 14000);
+  const findingList = findings
+    .map((f, i) => `${i + 1}. ${f.message}${f.excerpt ? `  (Stelle: "${f.excerpt}")` : ''}`)
+    .join('\n');
+  try {
+    const msg = await client.messages.create({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 2000,
+      system: `Du bist ein faktentreuer Redakteur für ${lc.contentLang}. Du korrigierst ausschließlich die gemeldeten Faktenprobleme und änderst sonst NICHTS. Du erfindest keine neuen Zahlen, Fakten oder Quellen.`,
+      messages: [{ role: 'user', content:
+`Unten stehen ein Artikel (HTML + FAQ + Kernaussagen) und eine Liste von Faktenbefunden. Gib NUR ein JSON-Array von Ersetzungen aus, nichts davor/danach:
+
+[{"find":"...","replace":"..."}]
+
+REGELN:
+- "find" MUSS ein wortwörtlicher, eindeutiger Ausschnitt aus dem TEXT unten sein (inkl. etwaiger HTML-Tags), lang genug um eindeutig zu sein.
+- Ändere NUR Stellen, die zu einem Befund gehören. Jede andere Stelle bleibt unangetastet.
+- WIDERSPRUCH: Vereinheitliche widersprüchliche Angaben auf EINEN plausiblen Wert (bevorzugt den konservativeren/belegbaren); korrigiere dafür so viele Stellen wie nötig.
+- SACHLICH FALSCH: korrigiere auf die richtige Aussage oder streiche sie (replace mit "").
+- UNBELEGTE ZAHL / SUPERLATIV: entschärfe ("oft", "kann", "viele") oder entferne die harte Zahl bzw. den Superlativ — erfinde KEINE Quelle und KEINE neue Zahl.
+- Behalte Sprache, Ton, HTML-Tags und Formatierung exakt bei. "replace":"" löscht die Stelle.
+- Keine stilistischen Änderungen ohne Faktenbezug.
+
+BEFUNDE:
+${findingList}
+
+TEXT:
+${context}` }],
+    });
+    const raw = msg.content[0].type === 'text' ? msg.content[0].text : '';
+    const jsonStart = raw.indexOf('[');
+    const jsonEnd = raw.lastIndexOf(']');
+    if (jsonStart < 0 || jsonEnd <= jsonStart) return result;
+    let edits: Array<{ find?: unknown; replace?: unknown }>;
+    try { edits = JSON.parse(raw.slice(jsonStart, jsonEnd + 1)); } catch { return result; }
+    if (!Array.isArray(edits)) return result;
+    const applyOnce = (s: string, find: string, replace: string): { s: string; hit: boolean } => {
+      const idx = s.indexOf(find);
+      if (idx < 0) return { s, hit: false };
+      return { s: s.slice(0, idx) + replace + s.slice(idx + find.length), hit: true };
+    };
+    for (const e of edits) {
+      const find = typeof e.find === 'string' ? e.find : '';
+      const replace = typeof e.replace === 'string' ? e.replace : '';
+      if (!find || find === replace) continue;
+      let hit = false;
+      const a = applyOnce(result.articleHtml, find, replace);
+      if (a.hit) { result.articleHtml = a.s; hit = true; }
+      if (!hit) {
+        for (const f of result.faq) {
+          const q = applyOnce(f.question, find, replace);
+          if (q.hit) { f.question = q.s; hit = true; break; }
+          const an = applyOnce(f.answer, find, replace);
+          if (an.hit) { f.answer = an.s; hit = true; break; }
+        }
+      }
+      if (!hit) {
+        for (let i = 0; i < result.takeaways.length; i++) {
+          const tk = applyOnce(result.takeaways[i], find, replace);
+          if (tk.hit) { result.takeaways[i] = tk.s; hit = true; break; }
+        }
+      }
+      if (hit) result.applied++;
+    }
+    return result;
+  } catch { return result; }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const { cluster, contentType, voiceTranscript, referenceUrl, seedKeyword, serpResults, competitorContent, locale, existingImages }: {
@@ -1243,14 +1335,46 @@ Firefly: [...]`,
       const faqRaw = faqMsg.content[0].type === 'text' ? faqMsg.content[0].text : '';
       const faqParsed = parseContentBlocks(faqRaw);
 
-      // M6: Faktencheck parallel anstoßen (läuft überlappend zur Link-Validierung &
-      // Schema-Erstellung, versteckt also die zusätzliche Latenz). Geprüft wird der reine
-      // Artikeltext + FAQ + keyTakeaways — dort stehen die prüfbaren Aussagen.
-      const factCheckPromise = runFactCheck([
+      // M6: Faktencheck. Geprüft wird der reine Artikeltext + FAQ + keyTakeaways — dort
+      // stehen die prüfbaren Aussagen. Läuft jetzt VOR der Injektion, weil der nachgelagerte
+      // M6b-Auto-Korrektur-Pass den Rohtext noch verändern darf.
+      const initialFindings = await runFactCheck([
         htmlToPlainText(cleanArticleHtml(rawHtml)),
         ...(faqParsed.faq ?? []).flatMap((f) => [f.question, f.answer]),
         (meta.keyTakeaways ?? []).join(' '),
       ].filter(Boolean).join('\n'), lc);
+
+      // M6b: Auto-Korrektur. Korrigiert die beanstandeten Stellen chirurgisch im Rohtext,
+      // bevor Links/TOC/Schema injiziert werden. Danach ein Re-Check auf dem korrigierten
+      // Text → die Prüfliste in Schritt 5 zeigt den Zustand NACH der Korrektur plus eine
+      // Zusammenfassung, wie viele Stellen automatisch behoben wurden.
+      const corrected = await runFactCorrection(
+        { articleHtml: rawHtml, faq: faqParsed.faq ?? [], takeaways: meta.keyTakeaways ?? [] },
+        initialFindings,
+        lc,
+      );
+      const correctedRawHtml = corrected.articleHtml;
+      const correctedFaq = corrected.faq;
+      const correctedTakeaways = corrected.takeaways;
+      const residualFindings = corrected.applied
+        ? await runFactCheck([
+            htmlToPlainText(cleanArticleHtml(correctedRawHtml)),
+            ...correctedFaq.flatMap((f) => [f.question, f.answer]),
+            correctedTakeaways.join(' '),
+          ].filter(Boolean).join('\n'), lc)
+        : initialFindings;
+      const factChecks: import('@/types').QualityCheck[] = corrected.applied
+        ? [
+            {
+              category: 'facts',
+              severity: 'info',
+              message: `M6 Auto-Korrektur: ${corrected.applied} Faktenstelle(n) automatisch korrigiert${
+                residualFindings.length ? `, ${residualFindings.length} Hinweis(e) verbleibend` : ' — keine offenen Befunde mehr'
+              }.`,
+            },
+            ...residualFindings,
+          ]
+        : residualFindings;
 
       // Bilder aus vorherigem Artikel wiederverwenden falls vorhanden (Locale-Rerun):
       // Das VISUELLE Bild (Firefly-Prompt, englisch = sprachneutral) bleibt identisch,
@@ -1285,7 +1409,7 @@ Firefly: [...]`,
         : [];
 
       const linkedHtml = injectInternalLinks(
-        await removeDeadExternalLinks(cleanArticleHtml(rawHtml)),
+        await removeDeadExternalLinks(cleanArticleHtml(correctedRawHtml)),
         [...referenceLink, ...(faqParsed.internalLinks ?? [])]
       );
       // M7: interne Links real abrufen (200 direkt, keine Weiterleitung) — tote raus,
@@ -1294,7 +1418,7 @@ Firefly: [...]`,
       const checkedHtml = await validateInternalLinks(linkedHtml);
       let articleHtml = removeEmptyVcBlocks(injectTocAndFaq(
         checkedHtml,
-        faqParsed.faq ?? [],
+        correctedFaq,
         lc,
         images,
         faqParsed.expertBio,
@@ -1322,7 +1446,7 @@ Firefly: [...]`,
       const schemas = buildBlogSchemas(
         meta.h1 ?? '',
         meta.seoDescription ?? '',
-        faqParsed.faq ?? [],
+        correctedFaq,
         isoDate,
         articleHtml,
         lc,
@@ -1339,12 +1463,12 @@ Firefly: [...]`,
       // als Prüfliste in Schritt 5 — der Text selbst wird nicht verändert.
       const checkText = [
         htmlToPlainText(htmlOutput),
-        meta.seoTitle, meta.seoDescription, (meta.keyTakeaways ?? []).join(' '),
+        meta.seoTitle, meta.seoDescription, correctedTakeaways.join(' '),
       ].filter(Boolean).join(' ');
-      // M5 (Lokalisierung) + M6 (Fakten) zusammenführen — eine Prüfliste in Schritt 5.
+      // M5 (Lokalisierung) + M6/M6b (Fakten nach Auto-Korrektur) — eine Prüfliste in Schritt 5.
       const checks = [
         ...checkLocalization(checkText, locale ?? 'de-DE'),
-        ...(await factCheckPromise),
+        ...factChecks,
       ];
 
       return NextResponse.json({
@@ -1353,14 +1477,14 @@ Firefly: [...]`,
           seoDescription: meta.seoDescription ?? '',
           urlSlug: meta.urlSlug ?? '',
           h1: meta.h1 ?? '',
-          keyTakeaways: meta.keyTakeaways ?? [],
+          keyTakeaways: correctedTakeaways,
           intro: '',
           images,
           usps: [],
           preise: '',
           howItWorks: '',
           ursachen: '',
-          faq: faqParsed.faq ?? [],
+          faq: correctedFaq,
           expertBio: faqParsed.expertBio,
           internalLinks: faqParsed.internalLinks ?? [],
           cta: '',
