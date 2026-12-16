@@ -16,10 +16,14 @@ function buildFactsSection(seedKeyword: string, locale: string): string {
   const fact = getFactsForKeyword(seedKeyword, locale);
   const formats = fb?.global.outputFormats ?? 'MP4 (Standard); auf Wunsch DVD, USB-Stick oder Download';
   const priceStr = fact?.abPrice ? formatPrice(fact.abPrice, fb?.currency) : '';
+  // Sprachkorrektes "ab"-Wort je Locale — sonst leakt das deutsche "ab" in EN/NL/FR/IT-Texte
+  // (z. B. "from ab 8.89 €" / "vanaf ab 6,99 €"). Claude nennt den Betrag mit diesem Prefix.
+  const FROM_WORD: Record<string, string> = { de: 'ab', en: 'from', nl: 'vanaf', fr: 'à partir de', it: 'a partire da' };
+  const fromW = FROM_WORD[locale.slice(0, 2)] ?? 'ab';
   const lines: string[] = ['VERIFIZIERTE MEDIAFIX-FAKTEN (NUR diese Werte verwenden — nichts hinzuerfinden):'];
   if (fact?.abPrice) {
     lines.push(`- Leistung: ${fact.label}`);
-    lines.push(`- Preis: ab ${priceStr}${fact.priceUnit ? ' ' + fact.priceUnit : ''} — exakt diesen Betrag nennen ("ab ${priceStr}"), KEINE andere Zahl oder Preisspanne erfinden`);
+    lines.push(`- Preis: ${fromW} ${priceStr}${fact.priceUnit ? ' ' + fact.priceUnit : ''} — exakt diesen Betrag in der Artikelsprache als "${fromW} ${priceStr}" nennen, KEINE andere Zahl oder Preisspanne erfinden`);
   } else if (fact) {
     lines.push(`- Leistung: ${fact.label}`);
     lines.push('- Preis: kein fester ab-Preis (individuelles Angebot) — KEINE konkrete Preiszahl nennen, stattdessen auf kostenlose Beratung / individuelles Angebot verweisen');

@@ -30,7 +30,9 @@ export const LOCALE_L10N: Record<string, L10nRules> = {
   'de-AT': EUR(false, 'Sie (formell)'),
   'de-CH': { currencyCode: 'CHF', currencySymbol: 'CHF', forbiddenCurrency: ['€', '£', '$'], noEszett: true, addressForm: 'Sie (formell)' },
   'en-GB': { currencyCode: 'GBP', currencySymbol: '£', forbiddenCurrency: ['€', 'CHF', '$'], noEszett: false, addressForm: 'formal "you"' },
-  'en-US': EUR(false, 'formal "you"'),
+  // en-US: MEDIAFIX-Preise in EUR (mediafix.com preist in €), aber $ ist die lokale
+  // Marktwährung (DIY-Zubehör etc.) und darf im US-Text vorkommen — daher nicht sperren.
+  'en-US': { currencyCode: 'EUR', currencySymbol: '€', forbiddenCurrency: ['CHF', '£'], noEszett: false, addressForm: 'formal "you"' },
   'nl-NL': EUR(false, 'u (formell)'),
   'nl-BE': EUR(false, 'u (formell)'),
   'fr-FR': EUR(false, 'vous (formell)'),
