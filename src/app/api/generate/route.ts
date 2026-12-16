@@ -8,7 +8,7 @@ import { COMPONENT_CSS } from '@/lib/componentCss';
 import { localizationPromptRules, checkLocalization, htmlToPlainText } from '@/lib/localization';
 import { isContentCompetitor } from '@/lib/serpFilter';
 import { getFactsForKeyword, loadStoredFacts, formatPrice } from '@/lib/factbase';
-import { buildConstantsSection, vettedConstantValues } from '@/lib/constants';
+import { buildConstantsSection, vettedConstantValues, selectSources, buildBylineBlock, buildSourcesBlock } from '@/lib/constants';
 
 // Verifizierte MEDIAFIX-Fakten als Prompt-Block. Nur echte ab-Preise/Formate aus der
 // Faktenbasis — damit Claude keine Preise/Lieferzeiten mehr erfindet (M4).
@@ -605,14 +605,16 @@ function injectTocAndFaq(
   lc: LocaleConfig,
   images: Array<{ position: string; altText: string; fireflyPrompt: string }> = [],
   expertBio?: string,
-  domain = 'https://mediafix.de'
+  domain = 'https://mediafix.de',
+  bylineBlock = '',
+  sourcesBlock = ''
 ): string {
   const headings = extractH2s(html);
   const toc = buildTocHtml(headings, faq.length, lc, estimateReadTime(html));
 
-  // 1. TOC + optionale Testimonial-Box nach <hr />
+  // 1. Byline (E-E-A-T) + TOC + optionale Testimonial-Box nach <hr />
   const expertBlock = expertBio ? `\n\n${buildExpertBox(expertBio, lc, domain)}` : '';
-  let result = html.replace('<hr />', `<hr />\n\n${toc}${expertBlock}`);
+  let result = html.replace('<hr />', `<hr />\n\n${bylineBlock}${toc}${expertBlock}`);
 
   // 2. Bild 1 nach <hr /> + TOC (vor erster H2)
   const img1 = images[0];
@@ -640,7 +642,8 @@ function injectTocAndFaq(
     `${faqHtml}\n\n${img3Block}<h2 id="mediafix">`
   );
 
-  // 5. JS-Block (FAQ-Akkordeon — TOC-Toggle entfernt, da kein Toggle mehr)
+  // 5. Quellen-Block (E-E-A-T) am Artikelende, danach der JS-Block (FAQ-Akkordeon)
+  if (sourcesBlock) result += `\n\n${sourcesBlock}`;
   result += `\n[vc_row][vc_column][vc_raw_html]${FAQ_JS}[/vc_raw_html][/vc_column][/vc_row]`;
 
   return result;
@@ -661,7 +664,8 @@ function buildBlogSchemas(
   isoDate: string,
   articleHtml: string,
   lc: LocaleConfig,
-  locale?: string
+  locale?: string,
+  sourceUrls: string[] = []
 ): string {
   const blocks: string[] = [];
   const domain = getLocaleDomain(locale ?? 'de-DE');
@@ -683,12 +687,14 @@ function buildBlogSchemas(
   const howToBlock = buildHowToSchema(articleHtml);
   if (howToBlock) blocks.push(howToBlock);
 
-  // BlogPosting
+  // BlogPosting — mit E-E-A-T-Signalen: Sprache, Autor/Publisher, Daten und (wenn vorhanden)
+  // belegten Fachquellen als citation.
   blocks.push(encodeSchemaBlock({
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: h1,
     description: seoDescription,
+    inLanguage: locale ?? 'de-DE',
     datePublished: isoDate,
     dateModified: isoDate,
     author: {
@@ -698,6 +704,7 @@ function buildBlogSchemas(
       worksFor: { '@type': 'Organization', name: 'MEDIAFIX', url: domain },
     },
     publisher: { '@type': 'Organization', name: 'MEDIAFIX', url: domain },
+    ...(sourceUrls.length ? { citation: sourceUrls.map((url) => ({ '@type': 'CreativeWork', url })) } : {}),
   }));
 
   return blocks.join('\n');
@@ -1406,6 +1413,19 @@ Firefly: [...]`,
       // TOC, FAQ, Bilder und Expertenbox server-seitig injizieren
       const isoDate = new Date().toISOString().split('T')[0];
 
+      // E-E-A-T: verifizierte Fachquellen (live geprüft, tote raus), sichtbare Autor-/
+      // Aktualitätszeile + Quellen-Block am Artikelende. Nur echte Signale: Organisations-
+      // Autorschaft + belegte Referenzen, keine erfundene Person.
+      const candidateSources = selectSources(seedKeyword, cluster, locale ?? 'de-DE');
+      const liveSources = (await Promise.all(candidateSources.map(async (s) => {
+        try {
+          const r = await fetch(s.url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(6000) });
+          return r.ok ? s : null;
+        } catch { return null; }
+      }))).filter((s): s is { url: string; label: string } => s !== null);
+      const bylineBlock = buildBylineBlock(locale ?? 'de-DE', isoDate);
+      const sourcesBlock = buildSourcesBlock(locale ?? 'de-DE', liveSources);
+
       // Referenz-URL als höchstprioritären internen Link vorschalten
       const referenceLink = referenceUrl?.trim()
         ? await (async () => {
@@ -1435,7 +1455,9 @@ Firefly: [...]`,
         lc,
         images,
         faqParsed.expertBio,
-        getLocaleDomain(locale ?? 'de-DE')
+        getLocaleDomain(locale ?? 'de-DE'),
+        bylineBlock,
+        sourcesBlock
       ));
       // CTA-Button-Ziel quellen-unabhängig bestimmen und einsetzen. validateInternalLinks
       // überspringt class="button", also wird der FINALE Button-Link hier separat geprüft —
@@ -1463,7 +1485,8 @@ Firefly: [...]`,
         isoDate,
         articleHtml,
         lc,
-        locale
+        locale,
+        liveSources.map((s) => s.url)
       );
       // Shell-Transformationen NACH der Schema-Extraktion (Artikeltext bleibt unverändert):
       // Infobox → .mf-info-Klasse, Steps → mf-steps-Timeline.

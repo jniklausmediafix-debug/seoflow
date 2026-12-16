@@ -7,6 +7,7 @@ import constantsData from '@/data/mediafixConstants.json';
 // bewusst NICHT hinterlegt — dafür qualifiziert der Prompt eine Spanne.
 
 type Region = 'all' | 'eu' | 'us';
+interface SourceRef { lang: 'de' | 'en'; url: string; }
 interface ConstantEntry {
   id: string;
   label: string;
@@ -15,6 +16,7 @@ interface ConstantEntry {
   regions: Region[];
   note?: string;
   match: string[];
+  sources?: SourceRef[];
 }
 
 const ENTRIES = (constantsData.constants ?? []) as ConstantEntry[];
@@ -73,4 +75,90 @@ export function vettedConstantValues(
   locale: string,
 ): string[] {
   return selectConstants(seedKeyword, cluster, locale).map((e) => `${e.label}: ${e.value}`);
+}
+
+// ── E-E-A-T: Quellen, Byline, Datum ──────────────────────────────────────────
+
+function lang2(locale: string): string {
+  return locale.slice(0, 2).toLowerCase();
+}
+
+// Verifizierte Referenzquellen zum Thema. Bevorzugt die Quelle in der Artikelsprache,
+// sonst die englische (de/en sind kuratiert; für nl/fr/it dient Englisch als Fallback).
+// Dedupliziert nach URL. Die URLs werden beim Generieren zusätzlich live geprüft.
+export function selectSources(
+  seedKeyword: string,
+  cluster: { name?: string; keywords?: string[] } | undefined,
+  locale: string,
+): Array<{ url: string; label: string }> {
+  const lg = lang2(locale);
+  const seen = new Set<string>();
+  const out: Array<{ url: string; label: string }> = [];
+  for (const e of selectConstants(seedKeyword, cluster, locale)) {
+    const srcs = e.sources ?? [];
+    if (!srcs.length) continue;
+    const pick = srcs.find((s) => s.lang === lg) ?? srcs.find((s) => s.lang === 'en') ?? srcs[0];
+    if (!pick || seen.has(pick.url)) continue;
+    seen.add(pick.url);
+    out.push({ url: pick.url, label: e.label });
+  }
+  return out;
+}
+
+const EEAT_L10N: Record<string, { byline: string; updated: string; sources: string; dateLocale: string }> = {
+  de: { byline: 'Von der MEDIAFIX-Redaktion', updated: 'Zuletzt aktualisiert am', sources: 'Quellen & weiterführende Informationen', dateLocale: 'de-DE' },
+  en: { byline: 'By the MEDIAFIX editorial team', updated: 'Last updated', sources: 'Sources & further reading', dateLocale: 'en-US' },
+  nl: { byline: 'Door de MEDIAFIX-redactie', updated: 'Laatst bijgewerkt op', sources: 'Bronnen & meer informatie', dateLocale: 'nl-NL' },
+  fr: { byline: 'Par la rédaction MEDIAFIX', updated: 'Dernière mise à jour le', sources: 'Sources et informations complémentaires', dateLocale: 'fr-FR' },
+  it: { byline: 'A cura della redazione MEDIAFIX', updated: 'Ultimo aggiornamento il', sources: 'Fonti e approfondimenti', dateLocale: 'it-IT' },
+};
+
+function eeatStrings(locale: string) {
+  return EEAT_L10N[lang2(locale)] ?? EEAT_L10N.de;
+}
+
+function formatDate(isoDate: string, locale: string): string {
+  const s = eeatStrings(locale);
+  try {
+    return new Date(isoDate).toLocaleDateString(s.dateLocale, { year: 'numeric', month: 'long', day: 'numeric' });
+  } catch {
+    return isoDate;
+  }
+}
+
+// Sichtbare Autor-/Aktualitätszeile (E-E-A-T + CTR). Ehrlich: Organisations-Autorschaft
+// (MEDIAFIX ist real), kein erfundener Personenname. VC-konform (schließt/öffnet Textblock
+// wie buildExpertBox), damit es zwischen TOC und Inhalt passt.
+export function buildBylineBlock(locale: string, isoDate: string): string {
+  const s = eeatStrings(locale);
+  const line = `${s.byline} · ${s.updated} ${formatDate(isoDate, locale)}`;
+  return `[/vc_column_text][/vc_column][/vc_row]
+[vc_row][vc_column][vc_column_text css=""]
+<p class="mfx-byline" style="font-size:0.9em;color:#64748b;margin:0 0 1em">${line}</p>
+[/vc_column_text][/vc_column][/vc_row]
+[vc_row][vc_column][vc_column_text css=""]`;
+}
+
+// Sichtbarer Quellen-Block am Artikelende. Nur die (live geprüften) URLs werden gerendert.
+export function buildSourcesBlock(
+  locale: string,
+  sources: Array<{ url: string; label: string }>,
+): string {
+  if (!sources.length) return '';
+  const s = eeatStrings(locale);
+  const items = sources
+    .map((src) => `<li><a href="${src.url}" target="_blank" rel="noopener">${src.label} – ${hostOf(src.url)}</a></li>`)
+    .join('\n');
+  return `[vc_row][vc_column][vc_column_text css=""]
+<div class="mfx-sources">
+<h2 id="quellen">${s.sources}</h2>
+<ul>
+${items}
+</ul>
+</div>
+[/vc_column_text][/vc_column][/vc_row]`;
+}
+
+function hostOf(url: string): string {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; }
 }
