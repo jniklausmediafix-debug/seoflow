@@ -57,6 +57,11 @@ export function buildConstantsSection(
   }
   lines.push('REGEL: Nenne technische Zahlen (Auflösung, Bildrate, Kapazität, Temperatur) nur, wenn sie hier stehen — sonst keine harte Zahl erfinden.');
   lines.push('Für inhärent variable Werte (Bitrate, Dateigröße pro Stunde) nenne eine Spanne und kennzeichne sie als "je nach Qualität/Encoder", nicht als festen Wert.');
+  // Region-Norm (PAL/NTSC): die hier gelistete Norm ist die der Zielregion. Verhindert, dass
+  // ein US-Artikel PAL-Werte (576i/25) der eigenen Region zuordnet oder umgekehrt.
+  if (sel.some((e) => e.id === 'pal-spec' || e.id === 'ntsc-spec')) {
+    lines.push('Die oben gelistete Videonorm ist die der Zielregion — nenne primär diese. Eine andere Norm (PAL vs. NTSC) höchstens kurz als ausdrücklich gekennzeichneten Kontrast erwähnen, niemals der Zielregion zuordnen und ihre Werte nicht mit denen der Zielregion vermischen.');
+  }
   return '\n' + lines.join('\n') + '\n';
 }
 
