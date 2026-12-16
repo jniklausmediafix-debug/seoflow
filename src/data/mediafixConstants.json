@@ -1,0 +1,87 @@
+{
+  "version": "2026-12-16",
+  "comment": "Kuratierte, quellenbelegte technische Konstanten fuer die Digitalisierung. Nur belastbare Werte. Inhaerent variable Groessen (Bitrate, Dateigroesse) sind BEWUSST nicht enthalten - dafuer qualifiziert der Prompt eine Spanne. regions: all | eu (PAL) | us (NTSC). match = Tokens (klein, akzentfrei), die im Seed/Cluster vorkommen muessen.",
+  "constants": [
+    {
+      "id": "vhs-resolution",
+      "label": "VHS Bildaufloesung",
+      "value": "ca. 240 Bildzeilen (TV-Linien) horizontale Aufloesung; S-VHS/Hi8 ca. 400",
+      "source": "gaengige Fachangabe (Wikipedia: Television lines)",
+      "regions": ["all"],
+      "match": ["vhs", "video", "videoband", "videokassette", "videotape", "camcorder", "betamax", "video8", "hi8", "s-vhs", "svhs"]
+    },
+    {
+      "id": "pal-spec",
+      "label": "PAL-Videonorm (Europa)",
+      "value": "PAL: 720x576 Pixel, 25 Vollbilder/s, Zeilensprungverfahren (576i)",
+      "source": "PAL-Norm (CCIR 625/50)",
+      "regions": ["eu"],
+      "match": ["vhs", "video", "videoband", "videokassette", "videotape", "pal", "camcorder", "betamax", "video8", "hi8"]
+    },
+    {
+      "id": "ntsc-spec",
+      "label": "NTSC-Videonorm (USA)",
+      "value": "NTSC: 720x480 Pixel, 29,97 Vollbilder/s, Zeilensprungverfahren (480i)",
+      "source": "NTSC-Norm (525/60)",
+      "regions": ["us"],
+      "match": ["vhs", "video", "videoband", "videotape", "ntsc", "camcorder", "betamax", "video8", "hi8"]
+    },
+    {
+      "id": "dvd5-capacity",
+      "label": "DVD-Kapazitaet",
+      "value": "DVD Single Layer (DVD-5): 4,7 GB, ca. 2 Stunden Video bei DVD-Video-Standard",
+      "source": "DVD-Spezifikation",
+      "regions": ["all"],
+      "match": ["vhs", "video", "dvd", "videoband", "videokassette", "camcorder", "film", "super8", "super 8", "8mm", "16mm", "schmalfilm"]
+    },
+    {
+      "id": "minidv",
+      "label": "MiniDV-Format",
+      "value": "MiniDV: digitales Videoband, verlustfreie Uebertragung per FireWire (IEEE 1394)",
+      "source": "DV-Spezifikation (IEC 61834)",
+      "regions": ["all"],
+      "match": ["minidv", "mini dv", "mini-dv", "dv-band", "digital8", "camcorder"]
+    },
+    {
+      "id": "super8-fps",
+      "label": "Schmalfilm-Bildraten",
+      "value": "Super 8: 18 Bilder/s (stumm) bzw. 24 Bilder/s (Ton); Normal-/Doppel-8: 16 Bilder/s",
+      "source": "Wikipedia: Super-8 / Standard 8 mm film",
+      "regions": ["all"],
+      "match": ["super8", "super 8", "8mm", "8 mm", "normal8", "doppel8", "schmalfilm", "film", "16mm", "16 mm", "filmrolle"]
+    },
+    {
+      "id": "tape-baking",
+      "label": "Baking klebriger Baender (Sticky-Shed)",
+      "value": "Behandlung klebriger Magnetbaender: ca. 50-54 Grad C ueber mehrere Stunden, danach einmalige Ueberspielung (temporaere Stabilisierung)",
+      "source": "Library of Congress / NPR Preservation",
+      "regions": ["all"],
+      "note": "Betrifft v. a. bestimmte Audio- und rueckseitenbeschichtete Baender; nicht generell jede VHS. Einmalig und nicht dauerhaft reparierend.",
+      "match": ["sticky", "klebrig", "schimmel", "tonband", "audio", "kassette", "vhs", "video", "baking", "restaurier", "beschaedigt", "defekt"]
+    },
+    {
+      "id": "tape-lifespan",
+      "label": "Lebensdauer Magnetbaender",
+      "value": "Stark lagerungsabhaengig; archivarische Schaetzungen nennen grob 10-30 Jahre (nicht als Herstellervorgabe formulieren)",
+      "source": "archivarische Schaetzung, lagerungsabhaengig",
+      "regions": ["all"],
+      "match": ["vhs", "video", "tonband", "kassette", "magnetband", "lebensdauer", "haltbar", "alterung", "videoband"]
+    },
+    {
+      "id": "vinyl-rpm",
+      "label": "Schallplatten-Drehzahlen",
+      "value": "Schallplatten: 33 1/3 U/min (LP), 45 U/min (Single), 78 U/min (Schellack)",
+      "source": "Tontraeger-Norm",
+      "regions": ["all"],
+      "match": ["schallplatte", "vinyl", "platte", "lp", "single", "schellack", "record", "tontraeger"]
+    },
+    {
+      "id": "slide-standard",
+      "label": "Kleinbild-Dia/Negativ",
+      "value": "Kleinbildformat: 36x24 mm Bildflaeche auf 35-mm-Film; gerahmte Dias meist 5x5 cm",
+      "source": "Kleinbild-Norm (DIN/ISO 1007)",
+      "regions": ["all"],
+      "match": ["dia", "dias", "slide", "negativ", "negative", "kleinbild", "35mm", "35 mm", "foto", "diapositiv"]
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { COMPONENT_CSS } from '@/lib/componentCss';
 import { localizationPromptRules, checkLocalization, htmlToPlainText } from '@/lib/localization';
 import { isContentCompetitor } from '@/lib/serpFilter';
 import { getFactsForKeyword, loadStoredFacts, formatPrice } from '@/lib/factbase';
+import { buildConstantsSection, vettedConstantValues } from '@/lib/constants';
 
 // Verifizierte MEDIAFIX-Fakten als Prompt-Block. Nur echte ab-Preise/Formate aus der
 // Faktenbasis — damit Claude keine Preise/Lieferzeiten mehr erfindet (M4).
@@ -1025,9 +1026,12 @@ async function resolveCtaHref(url: string, fallback: string): Promise<string> {
 // auf Widersprüche zwischen Box/Tabelle/FAQ und auf unbelegte externe Zahlen. Liefert
 // höchstens 10 markierte Punkte für die Prüfliste in Schritt 5 — ändert den Text NICHT.
 // Jeder Fehler (API/Parsing) ergibt eine leere Liste, bricht die Generierung nie ab.
-async function runFactCheck(articleText: string, lc: LocaleConfig): Promise<import('@/types').QualityCheck[]> {
+async function runFactCheck(articleText: string, lc: LocaleConfig, vetted: string[] = []): Promise<import('@/types').QualityCheck[]> {
   const text = articleText.slice(0, 8000);
   if (text.trim().length < 200) return [];
+  const vettedBlock = vetted.length
+    ? `\nHAUSGEPRÜFTE KONSTANTEN (quellenbelegt — NICHT als "Unbelegte Zahl" melden, auch wenn keine Quelle im Text steht):\n${vetted.map((v) => `• ${v}`).join('\n')}\n`
+    : '';
   try {
     const msg = await client.messages.create({
       model: 'claude-sonnet-4-6',
@@ -1036,9 +1040,9 @@ async function runFactCheck(articleText: string, lc: LocaleConfig): Promise<impo
       messages: [{ role: 'user', content:
 `Prüfe den folgenden Artikel und melde höchstens 10 belegbare Befunde. Achte auf:
 1. WIDERSPRÜCHE im Text (z. B. Infobox, Tabelle und FAQ nennen unterschiedliche Zahlen/Preise/Maße/Fristen für dieselbe Sache).
-2. UNBELEGTE EXTERNE ZAHLEN: quantitative Aussagen (Prozente, Statistiken, Studienzahlen) OHNE Quellenangabe/Link. MEDIAFIX-eigene Erfahrungswerte ("aus über X Mio. Aufträgen") zählen NICHT als unbelegt.
+2. UNBELEGTE EXTERNE ZAHLEN: quantitative Aussagen (Prozente, Statistiken, Studienzahlen) OHNE Quellenangabe/Link. MEDIAFIX-eigene Erfahrungswerte ("aus über X Mio. Aufträgen") zählen NICHT als unbelegt. Werte aus der Liste HAUSGEPRÜFTE KONSTANTEN zählen NICHT als unbelegt.
 3. ZWEIFELHAFTE FAKTEN: Maße, technische Kompatibilität, Jahreszahlen oder Formatangaben, die sachlich falsch wirken.
-
+${vettedBlock}
 Gib JEDEN Befund EXAKT in diesem Format aus, nichts davor/danach. Ohne Befund antworte NUR mit: KEINE
 
 ###BEFUND###
@@ -1085,6 +1089,7 @@ async function runFactCorrection(
   parts: { articleHtml: string; faq: Array<{ question: string; answer: string }>; takeaways: string[] },
   findings: import('@/types').QualityCheck[],
   lc: LocaleConfig,
+  vetted: string[] = [],
 ): Promise<{ articleHtml: string; faq: Array<{ question: string; answer: string }>; takeaways: string[]; applied: number }> {
   const result = {
     articleHtml: parts.articleHtml,
@@ -1119,6 +1124,7 @@ REGELN:
 - UNBELEGTE ZAHL / SUPERLATIV: entschärfe ("oft", "kann", "viele") oder entferne die harte Zahl bzw. den Superlativ — erfinde KEINE Quelle und KEINE neue Zahl.
 - Behalte Sprache, Ton, HTML-Tags und Formatierung exakt bei. "replace":"" löscht die Stelle.
 - Keine stilistischen Änderungen ohne Faktenbezug.
+${vetted.length ? `- GESCHÜTZTE WERTE: Werte aus der Liste HAUSGEPRÜFTE KONSTANTEN unten NICHT entfernen oder entschärfen — sie sind belegt. Weicht der Text von einer hausgeprüften Konstante ab, korrigiere ihn AUF den hausgeprüften Wert.\n\nHAUSGEPRÜFTE KONSTANTEN:\n${vetted.map((v) => `• ${v}`).join('\n')}` : ''}
 
 BEFUNDE:
 ${findingList}
@@ -1228,6 +1234,12 @@ export async function POST(req: NextRequest) {
 
     // M4: verifizierte MEDIAFIX-Fakten (ab-Preis/Format) je Seed-Keyword — gegen erfundene Preise.
     const factsSection = buildFactsSection(seedKeyword, locale ?? 'de-DE');
+    // M4b: kuratierte, quellenbelegte technische Konstanten (Auflösung, PAL/NTSC, DVD-Kapazität,
+    // Bildraten, Baking …) — damit Claude technische Zahlen nicht erfindet und M6 sie nicht
+    // als unbelegt markiert. Dieselben Werte werden M6/M6b als "hausgeprüft" mitgegeben.
+    const constantsSection = buildConstantsSection(seedKeyword, cluster, locale ?? 'de-DE');
+    const vetted = vettedConstantValues(seedKeyword, cluster, locale ?? 'de-DE');
+    const factsBlock = factsSection + constantsSection;
 
     const isBlog = contentType === 'blog_post';
 
@@ -1238,7 +1250,7 @@ export async function POST(req: NextRequest) {
           model: 'claude-sonnet-4-6',
           max_tokens: 512,
           system: buildSystemBase(locale ?? 'de-DE', lc),
-          messages: [{ role: 'user', content: buildBlogMetaPrompt(seedKeyword, cluster, factsSection + voiceSection + serpSection + competitorSection, lc) }],
+          messages: [{ role: 'user', content: buildBlogMetaPrompt(seedKeyword, cluster, factsBlock + voiceSection + serpSection + competitorSection, lc) }],
         }),
         getLocaleUrls(locale ?? 'de-DE'),
       ]);
@@ -1251,7 +1263,7 @@ export async function POST(req: NextRequest) {
         model: 'claude-sonnet-4-6',
         max_tokens: 8192,
         system: buildSystemBase(locale ?? 'de-DE', lc) + '\n\nAUSGABEFORMAT: Nur WordPress Visual Composer HTML-Quellcode. Kein JSON, kein Markdown, kein erklärender Text.',
-        messages: [{ role: 'user', content: buildBlogHtmlPrompt(seedKeyword, cluster, { h1: meta.h1 ?? '', keyTakeaways: meta.keyTakeaways ?? [] }, factsSection + voiceSection + serpSection + competitorSection, lc, relevantUrls, referenceUrl?.trim() || relevantUrls[0]) }],
+        messages: [{ role: 'user', content: buildBlogHtmlPrompt(seedKeyword, cluster, { h1: meta.h1 ?? '', keyTakeaways: meta.keyTakeaways ?? [] }, factsBlock + voiceSection + serpSection + competitorSection, lc, relevantUrls, referenceUrl?.trim() || relevantUrls[0]) }],
       });
       const rawHtml = htmlMsg.content[0].type === 'text' ? htmlMsg.content[0].text.trim() : '';
 
@@ -1342,7 +1354,7 @@ Firefly: [...]`,
         htmlToPlainText(cleanArticleHtml(rawHtml)),
         ...(faqParsed.faq ?? []).flatMap((f) => [f.question, f.answer]),
         (meta.keyTakeaways ?? []).join(' '),
-      ].filter(Boolean).join('\n'), lc);
+      ].filter(Boolean).join('\n'), lc, vetted);
 
       // M6b: Auto-Korrektur. Korrigiert die beanstandeten Stellen chirurgisch im Rohtext,
       // bevor Links/TOC/Schema injiziert werden. Danach ein Re-Check auf dem korrigierten
@@ -1352,6 +1364,7 @@ Firefly: [...]`,
         { articleHtml: rawHtml, faq: faqParsed.faq ?? [], takeaways: meta.keyTakeaways ?? [] },
         initialFindings,
         lc,
+        vetted,
       );
       const correctedRawHtml = corrected.articleHtml;
       const correctedFaq = corrected.faq;
@@ -1361,7 +1374,7 @@ Firefly: [...]`,
             htmlToPlainText(cleanArticleHtml(correctedRawHtml)),
             ...correctedFaq.flatMap((f) => [f.question, f.answer]),
             correctedTakeaways.join(' '),
-          ].filter(Boolean).join('\n'), lc)
+          ].filter(Boolean).join('\n'), lc, vetted)
         : initialFindings;
       const factChecks: import('@/types').QualityCheck[] = corrected.applied
         ? [
@@ -1499,7 +1512,7 @@ Firefly: [...]`,
       model: 'claude-sonnet-4-6',
       max_tokens: 2048,
       system: buildSystemBase(locale ?? 'de-DE', lc),
-      messages: [{ role: 'user', content: buildServiceMetaPrompt(seedKeyword, cluster, factsSection + voiceSection + serpSection + competitorSection, lc) }],
+      messages: [{ role: 'user', content: buildServiceMetaPrompt(seedKeyword, cluster, factsBlock + voiceSection + serpSection + competitorSection, lc) }],
     });
     const metaRaw = metaMsg.content[0].type === 'text' ? metaMsg.content[0].text : '';
     const meta = parseClaudeJson<Pick<SEOText, 'seoTitle' | 'seoDescription' | 'urlSlug' | 'h1' | 'keyTakeaways'>>(metaRaw);
@@ -1508,7 +1521,7 @@ Firefly: [...]`,
       model: 'claude-sonnet-4-6',
       max_tokens: 6000,
       system: `Du bist ein SEO-Texter. Schreibe auf ${lc.contentLang}. Halte dich exakt an das vorgegebene Format mit ###BLOCK###-Trennzeichen. Kein JSON, kein Markdown.`,
-      messages: [{ role: 'user', content: buildServiceContentPrompt(seedKeyword, contentType, cluster, meta, factsSection + voiceSection + serpSection + competitorSection, lc) }],
+      messages: [{ role: 'user', content: buildServiceContentPrompt(seedKeyword, contentType, cluster, meta, factsBlock + voiceSection + serpSection + competitorSection, lc) }],
     });
     const contentRaw = contentMsg.content[0].type === 'text' ? contentMsg.content[0].text : '';
     const content = parseContentBlocks(contentRaw);
@@ -1522,7 +1535,7 @@ Firefly: [...]`,
     ].filter(Boolean).join(' ');
     const serviceChecks = [
       ...checkLocalization(serviceCheckText, locale ?? 'de-DE'),
-      ...(await runFactCheck(serviceCheckText, lc)),
+      ...(await runFactCheck(serviceCheckText, lc, vetted)),
     ];
 
     const seoText: SEOText = {
