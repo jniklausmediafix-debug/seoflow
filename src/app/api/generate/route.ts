@@ -1300,19 +1300,24 @@ Firefly: [...]`,
         faqParsed.expertBio,
         getLocaleDomain(locale ?? 'de-DE')
       ));
-      // CTA-Button-Ziel bestimmen und einsetzen. Der Button trägt im Prompt-Template fest
-      // href="https://mediafix.de/"; das wird hier ersetzt durch:
-      //  - die gewählte Referenz-/Leistungsseite, ABER vorher per resolveCtaHref auf 200
-      //    geprüft (M7 deckt den CTA sonst nicht ab) — tote URL → Länder-Startseite;
-      //  - ohne Referenz-URL: die Länder-Startseite der Locale (statt hartkodiert .de).
+      // CTA-Button-Ziel quellen-unabhängig bestimmen und einsetzen. validateInternalLinks
+      // überspringt class="button", also wird der FINALE Button-Link hier separat geprüft —
+      // egal ob er aus dem Prompt-Template (mediafix.de), aus einer Referenz-URL oder von
+      // Claude selbst gesetzt wurde. Priorität: explizite Referenz-/Leistungsseite > von
+      // Claude gewählter Link (sofern nicht der mediafix.de-Platzhalter) > Länder-Startseite.
+      // resolveCtaHref prüft den gewählten Link auf 200 (tot/Redirect ins Leere → Startseite).
       const localeHome = `${getLocaleDomain(locale ?? 'de-DE')}/`;
-      const ctaHref = referenceUrl?.trim()
-        ? await resolveCtaHref(referenceUrl.trim(), localeHome)
-        : localeHome;
-      articleHtml = articleHtml.replace(
-        /<a(\s+class="button"\s+href=")https:\/\/mediafix\.de\/"/g,
-        `<a$1${ctaHref}"`
-      );
+      const ctaBtn = articleHtml.match(/<a\s+class="button"\s+href="([^"]*)"/i);
+      const claudeHref = ctaBtn?.[1]?.trim();
+      const desiredCta = referenceUrl?.trim()
+        || (claudeHref && claudeHref !== 'https://mediafix.de/' ? claudeHref : localeHome);
+      const ctaHref = await resolveCtaHref(desiredCta, localeHome);
+      if (ctaBtn) {
+        articleHtml = articleHtml.replace(
+          /(<a\s+class="button"\s+href=")[^"]*(")/i,
+          `$1${ctaHref}$2`
+        );
+      }
 
       const schemas = buildBlogSchemas(
         meta.h1 ?? '',
