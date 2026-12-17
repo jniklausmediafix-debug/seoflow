@@ -1034,12 +1034,18 @@ async function resolveCtaHref(url: string, fallback: string): Promise<string> {
 // auf Widersprüche zwischen Box/Tabelle/FAQ und auf unbelegte externe Zahlen. Liefert
 // höchstens 10 markierte Punkte für die Prüfliste in Schritt 5 — ändert den Text NICHT.
 // Jeder Fehler (API/Parsing) ergibt eine leere Liste, bricht die Generierung nie ab.
-async function runFactCheck(articleText: string, lc: LocaleConfig, vetted: string[] = []): Promise<import('@/types').QualityCheck[]> {
+async function runFactCheck(articleText: string, lc: LocaleConfig, vetted: string[] = [], citedSources: string[] = []): Promise<import('@/types').QualityCheck[]> {
   const text = articleText.slice(0, 8000);
   if (text.trim().length < 200) return [];
   const vettedBlock = vetted.length
     ? `\nHAUSGEPRÜFTE KONSTANTEN (quellenbelegt — NICHT als "Unbelegte Zahl" melden, auch wenn keine Quelle im Text steht):\n${vetted.map((v) => `• ${v}`).join('\n')}\n`
     : '';
+  // Die im Artikel tatsächlich zitierten Quellen (Quellen-Block am Ende). Nennt der Text eine
+  // Autorität/Institution/Studie als Beleg, die hier NICHT auftaucht, ist das eine unbelegte
+  // Quellenzuschreibung (Hebel-4-Lücke: "laut Library of Congress", ohne dass die LoC zitiert wird).
+  const sourcesList = citedSources.length
+    ? citedSources.map((s) => `• ${s}`).join('\n')
+    : '(KEINE Quellen im Artikel zitiert — JEDE Zuschreibung an eine benannte Autorität/Institution/Studie ist unbelegt)';
   try {
     const msg = await client.messages.create({
       model: 'claude-sonnet-4-6',
@@ -1050,11 +1056,15 @@ async function runFactCheck(articleText: string, lc: LocaleConfig, vetted: strin
 1. WIDERSPRÜCHE im Text (z. B. Infobox, Tabelle und FAQ nennen unterschiedliche Zahlen/Preise/Maße/Fristen für dieselbe Sache).
 2. UNBELEGTE EXTERNE ZAHLEN: quantitative Aussagen (Prozente, Statistiken, Studienzahlen) OHNE Quellenangabe/Link. MEDIAFIX-eigene Erfahrungswerte ("aus über X Mio. Aufträgen") zählen NICHT als unbelegt. Werte aus der Liste HAUSGEPRÜFTE KONSTANTEN zählen NICHT als unbelegt.
 3. ZWEIFELHAFTE FAKTEN: Maße, technische Kompatibilität, Jahreszahlen oder Formatangaben, die sachlich falsch wirken.
+4. UNBELEGTE QUELLENZUSCHREIBUNG: Der Text schreibt eine Aussage einer benannten externen Autorität, Institution, Behörde oder Studie zu (Formulierungen wie "laut X", "nach Angaben der X", "Schätzungen der X", "X zufolge", "eine Studie von X", "Daten der X"), aber diese Autorität steht NICHT in der Liste ZITIERTE QUELLEN unten. Reine Gattungsbegriffe ohne benannte Institution ("Experten", "Archivare", "Fachleute empfehlen") zählen NICHT. MEDIAFIX selbst zählt NICHT. Textstelle = die Zuschreibung samt Name der Autorität.
+
+ZITIERTE QUELLEN (im Artikel verlinkt):
+${sourcesList}
 ${vettedBlock}
 Gib JEDEN Befund EXAKT in diesem Format aus, nichts davor/danach. Ohne Befund antworte NUR mit: KEINE
 
 ###BEFUND###
-Typ: Widerspruch | Unbelegte Zahl | Zweifelhaft
+Typ: Widerspruch | Unbelegte Zahl | Zweifelhaft | Unbelegte Quellenzuschreibung
 Problem: [max. 1 Satz, konkret]
 Textstelle: [kurzes wörtliches Zitat aus dem Text]
 
@@ -1130,6 +1140,7 @@ REGELN:
 - WIDERSPRUCH: Vereinheitliche widersprüchliche Angaben auf EINEN plausiblen Wert (bevorzugt den konservativeren/belegbaren); korrigiere dafür so viele Stellen wie nötig.
 - SACHLICH FALSCH: korrigiere auf die richtige Aussage oder streiche sie (replace mit "").
 - UNBELEGTE ZAHL / SUPERLATIV: entschärfe ("oft", "kann", "viele") oder entferne die harte Zahl bzw. den Superlativ — erfinde KEINE Quelle und KEINE neue Zahl.
+- UNBELEGTE QUELLENZUSCHREIBUNG: Streiche den Namen der nicht-zitierten Autorität und formuliere die Aussage als allgemeine Fach-/Erfahrungsaussage um (z. B. "Schätzungen der Library of Congress gehen davon aus, dass" → "Archivarische Schätzungen gehen davon aus, dass"). Die Sachaussage/Zahl bleibt erhalten, nur die erfundene Beleg-Autorität entfällt. Erfinde KEINE andere Quelle.
 - Behalte Sprache, Ton, HTML-Tags und Formatierung exakt bei. "replace":"" löscht die Stelle.
 - Keine stilistischen Änderungen ohne Faktenbezug.
 ${vetted.length ? `- GESCHÜTZTE WERTE: Werte aus der Liste HAUSGEPRÜFTE KONSTANTEN unten NICHT entfernen oder entschärfen — sie sind belegt. Weicht der Text von einer hausgeprüften Konstante ab, korrigiere ihn AUF den hausgeprüften Wert.\n\nHAUSGEPRÜFTE KONSTANTEN:\n${vetted.map((v) => `• ${v}`).join('\n')}` : ''}
@@ -1364,6 +1375,23 @@ Firefly: [...]`,
       const faqRaw = faqMsg.content[0].type === 'text' ? faqMsg.content[0].text : '';
       const faqParsed = parseContentBlocks(faqRaw);
 
+      // E-E-A-T-Quellen VOR dem Faktencheck ermitteln (live geprüft, tote raus), damit der
+      // Faktencheck die tatsächlich zitierten Quellen kennt und Quellenzuschreibungen an
+      // nicht-zitierte Autoritäten als unbelegt flaggen kann.
+      const candidateSources = selectSources(seedKeyword, cluster, locale ?? 'de-DE');
+      const liveSources = (await Promise.all(candidateSources.map(async (s) => {
+        try {
+          const r = await fetch(s.url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(6000) });
+          return r.ok ? s : null;
+        } catch { return null; }
+      }))).filter((s): s is { url: string; label: string } => s !== null);
+      // Zitierte Quellen für den Faktencheck: Label + Domain je Quelle.
+      const citedSources = liveSources.map((s) => {
+        let host = '';
+        try { host = new URL(s.url).hostname.replace(/^www\./, ''); } catch { /* ignore */ }
+        return host ? `${s.label} (${host})` : s.label;
+      });
+
       // M6: Faktencheck. Geprüft wird der reine Artikeltext + FAQ + keyTakeaways — dort
       // stehen die prüfbaren Aussagen. Läuft jetzt VOR der Injektion, weil der nachgelagerte
       // M6b-Auto-Korrektur-Pass den Rohtext noch verändern darf.
@@ -1371,7 +1399,7 @@ Firefly: [...]`,
         htmlToPlainText(cleanArticleHtml(rawHtml)),
         ...(faqParsed.faq ?? []).flatMap((f) => [f.question, f.answer]),
         (meta.keyTakeaways ?? []).join(' '),
-      ].filter(Boolean).join('\n'), lc, vetted);
+      ].filter(Boolean).join('\n'), lc, vetted, citedSources);
 
       // M6b: Auto-Korrektur. Korrigiert die beanstandeten Stellen chirurgisch im Rohtext,
       // bevor Links/TOC/Schema injiziert werden. Danach ein Re-Check auf dem korrigierten
@@ -1391,7 +1419,7 @@ Firefly: [...]`,
             htmlToPlainText(cleanArticleHtml(correctedRawHtml)),
             ...correctedFaq.flatMap((f) => [f.question, f.answer]),
             correctedTakeaways.join(' '),
-          ].filter(Boolean).join('\n'), lc, vetted)
+          ].filter(Boolean).join('\n'), lc, vetted, citedSources)
         : initialFindings;
       const factChecks: import('@/types').QualityCheck[] = corrected.applied
         ? [
@@ -1423,16 +1451,9 @@ Firefly: [...]`,
       // TOC, FAQ, Bilder und Expertenbox server-seitig injizieren
       const isoDate = new Date().toISOString().split('T')[0];
 
-      // E-E-A-T: verifizierte Fachquellen (live geprüft, tote raus), sichtbare Autor-/
-      // Aktualitätszeile + Quellen-Block am Artikelende. Nur echte Signale: Organisations-
-      // Autorschaft + belegte Referenzen, keine erfundene Person.
-      const candidateSources = selectSources(seedKeyword, cluster, locale ?? 'de-DE');
-      const liveSources = (await Promise.all(candidateSources.map(async (s) => {
-        try {
-          const r = await fetch(s.url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(6000) });
-          return r.ok ? s : null;
-        } catch { return null; }
-      }))).filter((s): s is { url: string; label: string } => s !== null);
+      // E-E-A-T: sichtbare Autor-/Aktualitätszeile + Quellen-Block am Artikelende. Die
+      // live geprüften Quellen (liveSources) wurden bereits vor dem Faktencheck ermittelt.
+      // Nur echte Signale: Organisations-Autorschaft + belegte Referenzen, keine erfundene Person.
       const bylineBlock = buildBylineBlock(locale ?? 'de-DE', isoDate);
       const sourcesBlock = buildSourcesBlock(locale ?? 'de-DE', liveSources);
 
