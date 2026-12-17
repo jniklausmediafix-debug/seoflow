@@ -9,6 +9,7 @@ import { localizationPromptRules, checkLocalization, htmlToPlainText } from '@/l
 import { isContentCompetitor } from '@/lib/serpFilter';
 import { getFactsForKeyword, loadStoredFacts, formatPrice } from '@/lib/factbase';
 import { buildConstantsSection, vettedConstantValues, selectSources, buildBylineBlock, buildSourcesBlock } from '@/lib/constants';
+import { classifyIntent, buildIntentSection, intentLabel } from '@/lib/intent';
 
 // Verifizierte MEDIAFIX-Fakten als Prompt-Block. Nur echte ab-Preise/Formate aus der
 // Faktenbasis — damit Claude keine Preise/Lieferzeiten mehr erfindet (M4).
@@ -1246,7 +1247,16 @@ export async function POST(req: NextRequest) {
     // als unbelegt markiert. Dieselben Werte werden M6/M6b als "hausgeprüft" mitgegeben.
     const constantsSection = buildConstantsSection(seedKeyword, cluster, locale ?? 'de-DE');
     const vetted = vettedConstantValues(seedKeyword, cluster, locale ?? 'de-DE');
-    const factsBlock = factsSection + constantsSection;
+    // Nr. 4: Suchintent-Kalibrierung — steuert Werbe-Tonalität + CTA-Prominenz je nach
+    // informativ/kommerziell/gemischt. Konservativ: nur bei eindeutigem Intent kippen.
+    const intent = classifyIntent(seedKeyword, cluster);
+    const intentSection = buildIntentSection(intent);
+    const intentCheck: import('@/types').QualityCheck = {
+      category: 'intent',
+      severity: 'info',
+      message: `Suchintent erkannt: ${intentLabel(intent)} — Werbe-Tonalität und CTA-Prominenz entsprechend kalibriert.`,
+    };
+    const factsBlock = factsSection + constantsSection + intentSection;
 
     const isBlog = contentType === 'blog_post';
 
@@ -1501,8 +1511,9 @@ Firefly: [...]`,
         htmlToPlainText(htmlOutput),
         meta.seoTitle, meta.seoDescription, correctedTakeaways.join(' '),
       ].filter(Boolean).join(' ');
-      // M5 (Lokalisierung) + M6/M6b (Fakten nach Auto-Korrektur) — eine Prüfliste in Schritt 5.
+      // M5 (Lokalisierung) + M6/M6b (Fakten nach Auto-Korrektur) + Intent-Notiz — eine Prüfliste.
       const checks = [
+        intentCheck,
         ...checkLocalization(checkText, locale ?? 'de-DE'),
         ...factChecks,
       ];
@@ -1557,6 +1568,7 @@ Firefly: [...]`,
       ...(content.faq ?? []).flatMap((f) => [f.question, f.answer]),
     ].filter(Boolean).join(' ');
     const serviceChecks = [
+      intentCheck,
       ...checkLocalization(serviceCheckText, locale ?? 'de-DE'),
       ...(await runFactCheck(serviceCheckText, lc, vetted)),
     ];

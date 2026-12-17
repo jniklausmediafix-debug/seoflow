@@ -52,7 +52,7 @@ export interface InternalLink {
 // Nachgelagerte Qualitäts-/Lokalisierungsprüfung (M5 + später M6): wird nach dem
 // Schreiben erzeugt und in Schritt 5 als Prüfliste angezeigt — ändert den Text NICHT.
 export interface QualityCheck {
-  category: 'localization' | 'facts';
+  category: 'localization' | 'facts' | 'intent';
   severity: 'warn' | 'info';
   message: string;
   excerpt?: string;

@@ -188,9 +188,11 @@ function ChecksPanel({ checks }: { checks: NonNullable<SEOText['checks']> }) {
               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${c.severity === 'warn' ? 'bg-amber-500' : 'bg-slate-400'}`} />
               <div className="flex-1">
                 <span className={`mr-2 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide align-middle ${
-                  c.category === 'facts' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'
+                  c.category === 'facts' ? 'bg-indigo-100 text-indigo-700'
+                  : c.category === 'intent' ? 'bg-emerald-100 text-emerald-700'
+                  : 'bg-slate-100 text-slate-600'
                 }`}>
-                  {c.category === 'facts' ? 'Fakten' : 'Lokalisierung'}
+                  {c.category === 'facts' ? 'Fakten' : c.category === 'intent' ? 'Intent' : 'Lokalisierung'}
                 </span>
                 <span className={`text-sm align-middle ${done[i] ? 'text-slate-400 line-through' : 'text-slate-800'}`}>{c.message}</span>
                 {c.excerpt && <p className="mt-1 font-mono text-[11px] text-slate-500">„{c.excerpt}"</p>}
